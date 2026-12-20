@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f9fc">
 <meta name="description" content="Periksa persentase kesiapan foto dan video untuk Adobe Stock dan Shutterstock langsung di perangkat Anda.">
-<title>SaaStockCek | Cek kesiapan unggah</title>
+<title>StockCek | Cek kesiapan unggah</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg==">
 <style>*{box-sizing:border-box}
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#15223b;background:#f7f9fc;--ink:#15223b;--muted:#596881;--line:#dfe5ee;--blue:#235eea;--pale:#edf4ff;--good:#0c805a;--bad:#c73347;--amber:#9b5e06;--shadow:0 2px 5px #25395b06,0 6px 18px #223a5c03}
@@ -522,6 +522,63 @@ button{ -webkit-tap-highlight-color:transparent; }
 
 
 
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/motion@12.23.12/dist/motion.js" crossorigin="anonymous" integrity="sha384-L8F6MBCtza31dSRnyAsxhtWvL4lBh6NwQ27N+T2yd16CGe7UKTa7EVaTDmAP5Wv/"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" crossorigin="anonymous" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk"></script>
+<style>
+/* StockCek · interaksi dan indikator aktivitas */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:clip}
+@font-face{font-family:DM;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5.2.5/files/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+:root{font-family:DM,Inter,"Segoe UI",Arial,sans-serif}
+@media(min-width:900px){html{scrollbar-gutter:stable}}
+#dialog #taskCover[hidden],#cancelMeta[hidden]{display:none!important}
+#taskCover{overflow:hidden}
+#dialog .taskBox{font-family:inherit}
+#dialog{isolation:isolate}
+#body,.zoom,.aiOutput textarea{overscroll-behavior:contain}
+.drop{overflow:hidden;transition:background-color .24s,border-color .24s,box-shadow .24s}
+.drop:hover,.drop.over{box-shadow:0 9px 28px #235eea0d,inset 0 0 0 2px #235eea0a}
+.drop.over .folder{filter:drop-shadow(0 8px 13px #2055e522)}
+.primary,.minor,.icon,.entry{transition-property:background-color,border-color,color,box-shadow,filter}
+.entry .go{transition:translate .2s}
+.entry:hover .go{translate:3px 0}
+#clear:hover,button#remove:hover{color:#ba2340;border-color:#efc8d1;background:#fff1f4;border-radius:9px}
+#empty{background:#bf2f46;border-color:#af2138;box-shadow:0 3px 6px #bc30451a}
+#toast{border-radius:14px;box-shadow:0 8px 30px #10204b2b;display:flex;align-items:center;gap:10px;width:max-content;pointer-events:none;overflow-wrap:anywhere;bottom:calc(20px + env(safe-area-inset-bottom))}
+#toast i{color:#83ebbf}
+#toast[data-kind="error"] i{color:#ff9ea9}
+dialog #toast{position:absolute;max-width:94%;bottom:14px}
+#taskCover{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#f7faffea;backdrop-filter:blur(5px);border-radius:inherit;padding:8px;pointer-events:auto}
+.taskBox{display:flex;gap:15px;align-items:center;max-width:100%;background:#fff;padding:17px 21px;border:1px solid #e1e8f6;border-radius:18px;box-shadow:0 10px 35px #14225310;min-width:min(295px,95%)}
+.taskInfo{flex:1;min-width:0}
+.taskInfo strong{font-size:.97rem;letter-spacing:-.02em}
+.taskInfo small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.79rem;color:var(--muted);max-width:min(275px,46vw)}
+.taskMark{position:relative;display:grid;place-items:center;width:46px;height:46px;flex:none;color:var(--blue);background:#edf3ff;border-radius:50%}
+.taskMark:before{content:"";position:absolute;inset:-1px;border-radius:inherit;border:2px solid transparent;border-top-color:currentColor;border-left-color:currentColor;animation:rotate .84s linear infinite}
+#taskCover[data-remove="true"] .taskMark{color:#ca374d;background:#fff0f2}
+#taskCover[data-remove="true"] .taskMark i{animation:trashTilt .65s ease-in-out infinite alternate}
+@keyframes trashTilt{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+button[aria-busy="true"]{opacity:1;cursor:progress;pointer-events:none}
+button[aria-busy="true"] .spinner{flex:none;width:16px;height:16px;border-width:2px}
+.primary[aria-busy="true"] .spinner{border-color:#ffffff59;border-top-color:#fff;border-right-color:#fff}
+#generateMetadata[aria-busy="true"]{background:#2258d7}
+#aiProgressLabel{min-width:0;overflow-wrap:anywhere}
+#aiProgressPct{white-space:nowrap;font-variant-numeric:tabular-nums}
+.aiProgressFill.indeterminate{animation:travel 1.3s ease-in-out infinite alternate}
+@keyframes travel{from{transform:translateX(0)}to{transform:translateX(160%)}}
+#aiPanel .aiStatus:empty{display:none}
+#aiProgress.isError{background:#fff6f6;border-color:#ffd6dd}
+#aiProgress.isError .aiProgressSteps .active{background:#fff0f2;color:#ae293f;border-color:#ffd6dd}
+#cancelMeta{padding:6px 8px;color:#b61d3e;font-size:.86rem}
+#proxyStatus{min-height:1.5em;overflow-wrap:anywhere}
+#csv[aria-busy="true"]{color:#245ad2;background:#f0f5ff}
+#siteActivity{position:fixed;top:0;left:0;z-index:10;width:100%;height:3px;overflow:hidden;pointer-events:none;background:#dce7ff}
+#siteActivity:after{content:"";display:block;height:100%;width:38%;background:linear-gradient(90deg,#73a5ff,#2459ee,#76abff);border-radius:50px;animation:travel 1s ease-in-out infinite alternate}
+@media(max-width:480px){.taskBox{padding:13px 15px;gap:11px}.taskMark{width:38px;height:38px}#toast{font-size:.84rem;padding:11px 13px}#csv[aria-busy="true"]{font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 
@@ -581,9 +638,14 @@ button{ -webkit-tap-highlight-color:transparent; }
  </section>
  <footer>Skor mengukur kesiapan unggah. Keputusan akhir berada pada peninjau masing-masing platform.</footer>
 </main>
-<dialog id="dialog" aria-labelledby="title">
+<div id="siteActivity" hidden aria-hidden="true"></div>
+<dialog data-lenis-prevent id="dialog" aria-labelledby="title">
  <div class="paneltop"><h2 id="title"></h2><button class="icon" id="close" aria-label="Tutup"><i data-icon="x"></i></button></div>
  <div id="body"></div>
+ <div id="taskCover" hidden role="status" aria-live="polite">
+  <div class="taskBox"><span id="taskMark" class="taskMark" aria-hidden="true"></span>
+  <div class="taskInfo"><strong id="taskTitle"></strong><small id="taskDetail"></small></div></div>
+ </div>
 </dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>Aktifkan JavaScript untuk memeriksa foto dan video di perangkat Anda.</noscript>
@@ -1067,7 +1129,97 @@ const examples=[
 ];
 let files=[],active=null,busy=false,chosen=0,previewURL='',timer;
 const dialog=$('dialog');
-function message(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3400)}
+// Pustaka animasi bersifat opsional. Pemeriksaan tetap berjalan jika CDN tidak tersedia.
+let smoothScroll=null, taskRunning=false, exportRunning=false, metaRequest=null;
+const canMove=()=>!motion.matches&&!document.hidden;
+function micro(el,values,duration=.24){
+ if(!el||!canMove()||!window.Motion?.animate)return;
+ try{window.Motion.animate(el,values,{duration,ease:'easeOut'})}catch{}
+}
+function enterUI(targets){
+ if(!canMove()||!window.gsap)return;
+ window.gsap.from(targets,{opacity:0,y:13,stagger:.054,duration:.48,ease:'power3.out',clearProps:'opacity,transform',overwrite:'auto'});
+}
+function scrollMode(){
+ smoothScroll?.destroy();smoothScroll=null;
+ if(!motion.matches&&window.Lenis){
+  try{
+   smoothScroll=new window.Lenis({autoRaf:true,lerp:.145,smoothWheel:true,syncTouch:false,
+    prevent:node=>node.closest?.('dialog,textarea,select,input,[data-lenis-prevent]')});
+   if(dialog.open)smoothScroll.stop();
+  }catch{smoothScroll=null}
+ }
+}
+function motionStart(){
+ scrollMode();
+ if(typeof motion.addEventListener==='function')motion.addEventListener('change',scrollMode);
+ if(!files.length&&!dialog.open&&!window.scrollY){
+  enterUI(['.bar','.intro','#drop','.sectiontop','.table']);
+  if(canMove()&&window.gsap)gsap.from('.folder',{scale:.88,rotation:-4,duration:.62,delay:.1,ease:'back.out(1.5)',clearProps:'transform'});
+ }
+}
+document.addEventListener('DOMContentLoaded',motionStart,{once:true});
+document.addEventListener('pointerdown',e=>{
+ const button=e.target.closest('button:enabled:not(.entry)');
+ if(button)micro(button,{scale:[1,.964,1]},.23);
+});
+$('drop').addEventListener('pointerenter',e=>{
+ if(e.pointerType==='mouse')micro(document.querySelector('.folder'),{y:[0,-6,0]},.48);
+});
+function message(t,kind='ok'){
+ const toast=$('toast');clearTimeout(timer);
+ const host=dialog.open?dialog:document.body;
+ if(toast.parentElement!==host)host.append(toast);
+ toast.dataset.kind=kind;
+ toast.innerHTML=I(kind==='error'?'fail':'pass');
+ toast.append(document.createTextNode(t));toast.hidden=false;
+ micro(toast,{opacity:[0,1],marginBottom:['-8px','0px']});
+ timer=setTimeout(()=>toast.hidden=true,3200);
+}
+function spinning(button,label){
+ const old=Array.from(button.childNodes),wasDisabled=button.disabled;
+ button.disabled=true;button.setAttribute('aria-busy','true');
+ button.innerHTML='<span class="spinner" aria-hidden="true"></span>';button.append(document.createTextNode(label));
+ return ()=>{button.replaceChildren(...old);button.removeAttribute('aria-busy');button.disabled=wasDisabled};
+}
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function task(title,sub,remove,work,success){
+ if(taskRunning||!dialog.open)return;
+ taskRunning=true;
+ const cover=$('taskCover'),body=$('body'),head=dialog.querySelector('.paneltop');
+ cover.dataset.remove=String(remove);$('taskMark').innerHTML=I(remove?'trash':'list');
+ $('taskTitle').textContent=title;$('taskDetail').textContent=sub;
+ body.inert=head.inert=true;body.setAttribute('aria-busy','true');cover.hidden=false;
+ micro(cover.querySelector('.taskBox'),{scale:[.96,1],opacity:[0,1]},.18);
+ let ok=false;
+ try{
+  // Tampilkan indikator sebelum perhitungan sinkron.
+  if(canMove())await delay(32);
+  await Promise.all([Promise.resolve().then(work),delay(canMove()?420:0)]);
+  ok=true;
+ }catch{message('Tindakan gagal. Silakan coba lagi.','error')}
+ finally{
+  body.inert=head.inert=false;body.removeAttribute('aria-busy');cover.hidden=true;taskRunning=false;
+ }
+ if(ok){
+  dialog.close();message(success);micro($('count'),{scale:[1,1.07,1]},.32);
+  micro($('files'),{opacity:[.6,1]},.24);
+ }
+}
+dialog.addEventListener('cancel',e=>{if(taskRunning)e.preventDefault()});
+function cancelMetadata(){
+ if(metaRequest){metaRequest.abort();metaRequest=null}
+}
+async function copyValue(button,value,success){
+ if(button.disabled)return;
+ const restore=spinning(button,'Menyalin…');
+ try{
+  if(!navigator.clipboard?.writeText)throw Error();
+  await navigator.clipboard.writeText(value);
+  if(button.isConnected)message(success);
+ }catch{if(button.isConnected)message('Gagal menyalin. Pilih teks dan salin secara manual.','error')}
+ finally{restore()}
+}
 function badge(s){return '<span class="badge s'+s+'">'+I(['fail','warn','pass'][s])+statusNames[s]+'</span>'}
 function score(s,i){
  return '<div class="res s'+s.status+'" data-result="'+i+'"><div class="logo">'+logo(i)+'</div><div class="scoreline"><span class="pct">'+s.score+'%</span>'+badge(s.status)+'</div><div class="track"><div style="--percent:'+s.score+'%"></div></div></div>';
@@ -1207,7 +1359,10 @@ function publishStage(f,phase){
  f.phase=phase;
  renderStages(f);
  const idx=files.indexOf(f),row=$('files').querySelector('[data-id="'+idx+'"]');
- if(row)row.outerHTML=fileRow(f,idx);
+ if(row){
+  row.outerHTML=fileRow(f,idx);
+  if(phase>0)micro($('files').querySelector('[data-id="'+idx+'"] [data-result="'+(phase-1)+'"]'),{opacity:[.5,1],y:[4,0]});
+ }
 }
 async function processQueue(){
  if(busy){render();return}
@@ -1216,7 +1371,7 @@ async function processQueue(){
   let f;
   while((f=files.find(x=>x.busy))){
    f.results=[null,null];f.phase=-1;
-   const step=startScan(f);render();
+   const step=startScan(f);render();micro($('scan'),{opacity:[.75,1],y:[5,0]});
    try{
     try{await inspect(f,step)}catch(err){if(f.removed)continue;f.error=true}
     if(f.removed)continue;
@@ -1240,7 +1395,10 @@ async function processQueue(){
    }catch(err){if(!f.removed){f.error=true;f.results=null}}
    finally{
     current=null;delete f.abort;delete f.phase;
-    if(!f.removed){f.busy=false;if(f.refresh){delete f.refresh;f.results=null}render()}
+    if(!f.removed){
+     f.busy=false;if(f.refresh){delete f.refresh;f.results=null}render();
+     if(!files.some(x=>x.busy)&&!dialog.open){micro($('summary'),{opacity:[0,1],y:[5,0]});micro($('count'),{scale:[1,1.08,1]})}
+    }
    }
   }
  }finally{busy=false;if(!files.length)render()}
@@ -1260,16 +1418,24 @@ let depth=0;
 window.addEventListener('dragover',e=>{e.preventDefault()});
 window.addEventListener('dragenter',e=>{if(e.dataTransfer.types.includes('Files')){depth++;$('drop').classList.add('over')}});
 window.addEventListener('dragleave',()=>{if(--depth<=0){depth=0;$('drop').classList.remove('over')}});
-window.addEventListener('drop',e=>{e.preventDefault();depth=0;$('drop').classList.remove('over');if(!dialog.open)addFiles(e.dataTransfer.files)});
-$('filter').onchange=()=>render();
+window.addEventListener('drop',e=>{e.preventDefault();depth=0;$('drop').classList.remove('over');if(!dialog.open&&!exportRunning)addFiles(e.dataTransfer.files)});
+$('filter').onchange=()=>{render();micro($('files'),{opacity:[.6,1],y:[4,0]})};
 function release(){if(previewURL){URL.revokeObjectURL(previewURL);previewURL=''}}
 function openPanel(title,html){
  release();$('title').textContent=title;$('body').innerHTML=html;
- if(!dialog.open)dialog.showModal();$('body').scrollTop=0;
+ cancelMetadata();
+ if(!dialog.open){dialog.showModal();smoothScroll?.stop();micro(dialog,{opacity:[.6,1],scale:[.982,1]},.22)}
+ else micro($('body'),{opacity:[.65,1]},.18);
+ $('body').scrollTop=0;
 }
 $('close').onclick=()=>dialog.close();
-dialog.addEventListener('close',()=>{release();$('body').innerHTML='';active=null});
-dialog.onclick=e=>{if(e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
+dialog.addEventListener('close',()=>{
+ if(dialog.open)return;
+ cancelMetadata();release();$('body').replaceChildren();active=null;
+ if($('toast').parentElement===dialog){$('toast').hidden=true;document.body.append($('toast'))}
+ smoothScroll?.start();smoothScroll?.resize();
+});
+dialog.onclick=e=>{if(!taskRunning&&e.target===dialog){let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}};
 $('files').onclick=e=>{let el=e.target.closest('.entry');if(!el)return;const f=(files.length?files:examples)[+el.dataset.id];if(f&&!f.busy)detail(f,Number(e.target.closest('[data-result]')?.dataset.result)||0)};
 function explainGap(f,pair){
  const [a,b]=pair;
@@ -1344,9 +1510,21 @@ function form(f,batch=false){
 // Free-only mode: use Flash-Lite first; do not call standard/paid-tier models.
 const GEMINI_MODELS=['gemini-3.5-flash-lite'];
 function geminiSettings(){
- openPanel('Status Gemini AI',`<div class="form"><p class="dialogintro">StockCek menggunakan API Gemini melalui server Netlify. API Key tidak disimpan di HTML, browser, atau tabel Supabase.</p><div class="specific"><b>Konfigurasi yang diperlukan</b><p class="hint">Netlify → Site configuration → Environment variables → GEMINI_API_KEY. Setelah menyimpan, lakukan redeploy.</p></div><div class="bottom"><button class="minor" id="closeApiInfo">Tutup</button><button class="primary" id="testGeminiProxy">Tes koneksi</button></div><p class="aiStatus" id="proxyStatus">Status belum diperiksa.</p></div>`);
+ openPanel('Status Gemini AI','<div class="form"><p class="dialogintro">Skor foto dan video dihitung di perangkat Anda. Saat Anda meminta metadata, StockCek mengirim salinan foto berukuran kecil ke Gemini melalui Netlify.</p><div class="specific"><b>Konfigurasi API</b><p class="hint">Administrator mengelola kunci di halaman admin. Pemeriksaan ini hanya membaca status kunci dan tidak meminta Gemini membuat metadata.</p></div><p class="aiStatus" id="proxyStatus" role="status">Status belum diperiksa.</p><div class="bottom"><button class="minor" id="closeApiInfo">Tutup</button><button class="primary" id="testGeminiProxy">Periksa status</button></div></div>');
  $('closeApiInfo').onclick=()=>dialog.close();
- $('testGeminiProxy').onclick=async()=>{const el=$('proxyStatus');el.textContent='Memeriksa server…';try{const r=await fetch('/.netlify/functions/gemini-metadata',{method:'GET'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Server tidak tersedia');el.className='aiStatus good';el.textContent=d.configured?'Server aktif dan GEMINI_API_KEY terpasang.':'Server aktif, tetapi GEMINI_API_KEY belum dipasang.'}catch(e){el.className='aiStatus error';el.textContent=e.message||'Tidak dapat menghubungi server Netlify.'}};
+ $('testGeminiProxy').onclick=async e=>{
+  const el=$('proxyStatus'),restore=spinning(e.currentTarget,'Memeriksa…');
+  el.textContent='Memeriksa konfigurasi di server…';el.className='aiStatus';
+  const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
+  try{
+   const r=await fetch('/.netlify/functions/gemini-metadata',{method:'GET',cache:'no-store',signal:c.signal});
+   const d=await r.json().catch(()=>null);
+   if(!r.ok||typeof d?.configured!=='boolean')throw Error('Status tidak tersedia. Periksa koneksi atau hubungi admin.');
+   el.className='aiStatus '+(d.configured?'good':'error');
+   el.textContent=d.configured?'Kunci API tersimpan. Model '+(d.model||GEMINI_MODELS[0])+'.':'Kunci API belum tersimpan. Hubungi administrator.';
+  }catch(e){el.className='aiStatus error';el.textContent=e.name==='AbortError'?'Waktu pemeriksaan habis. Coba lagi.':'Gagal memeriksa status. Buka situs melalui Netlify dan periksa koneksi.'}
+  finally{clearTimeout(timer);restore()}
+ };
 }
 function fileToBase64(file){
  return new Promise((resolve,reject)=>{
@@ -1396,20 +1574,24 @@ async function prepareGeminiImage(file,f,onProgress){
  }
  throw new Error('Browser tidak dapat membaca format foto untuk Gemini. Coba gunakan JPEG atau PNG.');
 }
-async function generateStockMetadata(f,onProgress=()=>{}){
+async function generateStockMetadata(f,onProgress=()=>{},signal){
  if(!f.file||f.video)throw new Error('Fitur deskripsi otomatis saat ini tersedia untuk foto, bukan video.');
  const prepared=await prepareGeminiImage(f.file,f,onProgress);
+ signal.throwIfAborted();
  const mime=prepared.mime,base64=prepared.base64;
- onProgress(`Foto siap dikirim (${prepared.width} × ${prepared.height}, ${(prepared.size/1024).toFixed(0)} KB). Menghubungi Gemini…`);
+ onProgress(`Foto siap dikirim (${prepared.width} × ${prepared.height}, ${(prepared.size/1024).toFixed(0)} KB). Menghubungi Gemini…`,1);
  const prompt=`Analyze this photo for commercial stock metadata. Return only JSON: {"description":"...","keywords":["..."]}.
 Description: factual English, maximum 200 characters including spaces. Describe only visible details.
 Keywords: 25-35 unique, highly relevant English keywords, most important first. Mix specific long-tail phrases (2-4 words) and short-tail terms (1-2 words). No duplicates, near-duplicates, hashtags, brands, speculation, or irrelevant terms.`;
 
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  async function callModel(model,attempt){
-  onProgress(`Menghubungi ${model}${attempt>1?' · percobaan ulang '+attempt:''}…`);
+  signal.throwIfAborted();
+  onProgress(`Menghubungi ${model}${attempt>1?' · percobaan ulang '+attempt:''}…`,1);
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),75000);
+  const abort=()=>controller.abort();
+  signal.addEventListener('abort',abort,{once:true});
+  const timeout=setTimeout(abort,75000);
   let response;
   try{
    response=await fetch('/.netlify/functions/gemini-metadata',{
@@ -1420,14 +1602,15 @@ Keywords: 25-35 unique, highly relevant English keywords, most important first. 
   }catch(err){
    if(err?.name==='AbortError')throw new Error('Gemini Flash-Lite belum merespons dalam 75 detik. Model Free Tier mungkin sedang padat. Tidak ada model berbayar yang dicoba; tunggu beberapa menit lalu coba lagi.');
    throw new Error('Browser gagal terhubung ke Gemini. Periksa koneksi internet, ekstensi pemblokir, atau firewall.');
-  }finally{clearTimeout(timeout)}
+  }finally{clearTimeout(timeout);signal.removeEventListener('abort',abort)}
   const payload=await response.json().catch(()=>({}));
   if(!response.ok){
-   const apiMessage=payload?.error?.message||'';
+   const apiMessage=typeof payload?.error==='string'?payload.error:payload?.error?.message||'';
    const error=new Error(apiMessage||`Gemini mengembalikan HTTP ${response.status}.`);
    error.status=response.status;
    throw error;
   }
+  signal.throwIfAborted();onProgress('Menyusun deskripsi dan kata kunci…',2);
   const raw=payload?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('').trim();
   if(!raw)throw new Error('Gemini tidak mengembalikan hasil. Coba lagi.');
   let result;
@@ -1439,38 +1622,15 @@ Keywords: 25-35 unique, highly relevant English keywords, most important first. 
   return {description:description.slice(0,200),keywords,model};
  }
 
- let lastError;
- for(let modelIndex=0;modelIndex<GEMINI_MODELS.length;modelIndex++){
-  const model=GEMINI_MODELS[modelIndex];
-  for(let attempt=1;attempt<=2;attempt++){
-   try{
-    return await callModel(model,attempt);
-   }catch(err){
-    lastError=err;
-    const status=err.status;
-    // 503 adalah gangguan kapasitas sementara. Ulangi sekali dengan jeda.
-    if(status===503&&attempt===1){
-     onProgress(`${model} sedang sibuk. Mencoba ulang sebentar lagi…`);
-     await wait(1400);
-     continue;
-    }
-    // Jika model utama overload, lanjut ke model Flash-Lite yang juga berada pada Free Tier.
-    if(status===503&&modelIndex===0){
-     onProgress('Model utama sedang padat. Beralih ke Gemini Flash-Lite (Free Tier)…');
-     break;
-    }
-    if(status===429){
-     throw new Error('Batas kuota Free Tier Gemini tercapai (HTTP 429). Tidak ada layanan berbayar yang akan digunakan. Periksa batas penggunaan di https://aistudio.google.com/rate-limit dan coba lagi setelah kuota tersedia. '+(err.message||''));
-    }
-    if(status===400)throw new Error('Gemini menolak format atau ukuran foto (HTTP 400). '+(err.message||''));
-    if(status===401||status===403)throw new Error('API Key tidak valid, atau project belum memiliki akses Free Tier (HTTP '+status+'). Periksa status project di Google AI Studio. '+(err.message||''));
-    if(status===404)throw new Error('Model Free Tier tidak tersedia untuk project ini (HTTP 404). Periksa daftar model dan akses di Google AI Studio. '+(err.message||''));
-    if(status===503&&modelIndex===1)throw new Error('Kedua model Free Tier sedang mengalami lonjakan permintaan. Tidak ada model berbayar yang dicoba. Silakan tunggu beberapa menit lalu coba lagi. '+(err.message||''));
-    throw err;
-   }
-  }
+ const model=GEMINI_MODELS[0];
+ try{return await callModel(model,1)}
+ catch(err){
+  signal.throwIfAborted();
+  if(err.status!==503)throw err;
+  onProgress('Gemini sedang sibuk. Mencoba sekali lagi…',1);
+  await wait(1400);
+  return await callModel(model,2);
  }
- throw lastError||new Error('Gemini Free Tier belum dapat memproses foto ini.');
 }
 
 function detail(f,index=0){
@@ -1482,7 +1642,7 @@ function detail(f,index=0){
  qualityPanel(f,q,true)+qualityNotes(f,q)+
  '<div class="dual" id="comparisons" aria-label="Pilih platform untuk melihat rincian"></div><div id="points" aria-live="polite"></div><div id="reason"></div>'+
  '<details id="criteria"><summary id="criteriatitle"></summary><div id="checks"></div></details>'+
- '<section class="aiPanel" id="aiPanel"><div class="aiHead"><h3>Gemini AI · Metadata Stock</h3><span class="aiSmall">Deskripsi + keyword</span></div><p>Buat deskripsi bahasa Inggris maksimal 200 karakter dan keyword relevan untuk Adobe Stock serta Shutterstock.</p><div class="aiActions"><button class="primary" id="generateMetadata" '+(f.video||f.demo?'disabled':'')+'>Buat deskripsi &amp; keyword</button><button class="minor" id="openGeminiSettings">Pengaturan API</button></div><div class="aiStatus" id="aiStatus" aria-live="polite">'+(f.video?'Pembuatan metadata otomatis saat ini hanya tersedia untuk foto.':f.demo?'Pilih foto asli untuk menggunakan Gemini AI.':'Siap membuat metadata untuk foto ini.')+'</div><div class="aiProgress" id="aiProgress" hidden><div class="aiProgressTop"><span id="aiProgressLabel">Menyiapkan foto…</span><strong id="aiProgressPct">0%</strong></div><div class="aiProgressTrack"><div class="aiProgressFill indeterminate" id="aiProgressFill"></div></div><div class="aiProgressSteps"><span id="aiStep1">1. Optimalkan foto</span><span id="aiStep2">2. Kirim ke Gemini</span><span id="aiStep3">3. Susun metadata</span></div></div><div class="aiOutput" id="aiOutput" hidden><label>English description <textarea id="aiDescription" maxlength="200"></textarea><span class="aiSmall" id="descriptionCount">0/200 karakter</span></label><label>Keywords <textarea id="aiKeywords" rows="5"></textarea><span class="aiSmall" id="keywordCount"></span></label><div class="aiActions"><button class="minor" id="copyDescription">Salin deskripsi</button><button class="minor" id="copyKeywords">Salin keyword</button><button class="minor" id="copyAllMetadata">Salin semua</button></div></div></section>'+form(f)+'<div class="bottom">'+(f.demo?'<button id="resetDemo" class="minor">Atur ulang contoh</button>':'<button class="danger" id="remove">'+I('trash')+'Hapus dari daftar</button>')+'<button class="primary" id="done">Selesai</button></div>');
+ '<section class="aiPanel" id="aiPanel"><div class="aiHead"><h3>Gemini AI · Metadata Stock</h3><span class="aiSmall">Deskripsi + keyword</span></div><p>Kirim salinan kecil foto ke Gemini untuk membuat deskripsi bahasa Inggris hingga 200 karakter dan kata kunci yang relevan.</p><div class="aiActions"><button class="primary" id="generateMetadata" '+(f.video||f.demo?'disabled':'')+'>Buat deskripsi &amp; keyword</button><button class="minor" id="cancelMeta" hidden>Batalkan</button><button class="minor" id="openGeminiSettings">Status API</button></div><div class="aiStatus" id="aiStatus" aria-live="polite">'+(f.video?'Pembuatan metadata otomatis saat ini hanya tersedia untuk foto.':f.demo?'Pilih foto asli untuk menggunakan Gemini AI.':'Siap membuat metadata untuk foto ini.')+'</div><div class="aiProgress" id="aiProgress" hidden><div class="aiProgressTop"><span id="aiProgressLabel">Menyiapkan foto…</span><strong id="aiProgressPct">0%</strong></div><div class="aiProgressTrack"><div class="aiProgressFill indeterminate" id="aiProgressFill"></div></div><div class="aiProgressSteps"><span id="aiStep1">1. Optimalkan foto</span><span id="aiStep2">2. Kirim ke Gemini</span><span id="aiStep3">3. Susun metadata</span></div></div><div class="aiOutput" id="aiOutput" hidden><label>English description <textarea id="aiDescription" maxlength="200"></textarea><span class="aiSmall" id="descriptionCount">0/200 karakter</span></label><label>Keywords <textarea id="aiKeywords" rows="5"></textarea><span class="aiSmall" id="keywordCount"></span></label><div class="aiActions"><button class="minor" id="copyDescription">Salin deskripsi</button><button class="minor" id="copyKeywords">Salin keyword</button><button class="minor" id="copyAllMetadata">Salin semua</button></div></div></section>'+form(f)+'<div class="bottom">'+(f.demo?'<button id="resetDemo" class="minor">Atur ulang contoh</button>':'<button class="danger" id="remove">'+I('trash')+'Hapus dari daftar</button>')+'<button class="primary" id="done">Selesai</button></div>');
  $('comparisons').onclick=e=>{let btn=e.target.closest('[data-platform]');if(btn){chosen=+btn.dataset.platform;scoreBreakdown();$('comparisons').children[chosen].focus({preventScroll:true})}};
  $('body').querySelector('.form').onchange=e=>{
   const el=e.target;if(!el.dataset.k)return;
@@ -1507,77 +1667,120 @@ function detail(f,index=0){
  };
  $('done').onclick=()=>dialog.close();
  if(f.demo)$('resetDemo').onclick=()=>{Object.assign(f,{origin:f===examples[2]?'ai':'own',rights:'yes',content:'yes',label:f===examples[2],meta:!f.video,ssMeta:!f.video,ssCategory:false,results:null});detail(f);render()};
- else $('remove').onclick=()=>{files=files.filter(x=>x!==f);findSimilar(files,current);
+ else $('remove').onclick=()=>task('Menghapus dari daftar…',f.name,true,()=>{
+  cancelMetadata();release();f.removed=true;files=files.filter(x=>x!==f);findSimilar(files,current);
   for(const item of files){
    if(!item.busy)item.results=null;
    else if(item===current)item.refresh=true;
   }
-  render();dialog.close()};
-
+  render();
+ },'File dihapus dari daftar. File asli tetap tersimpan.');
  $('openGeminiSettings').onclick=geminiSettings;
- $('generateMetadata').onclick=async()=>{
-  const button=$('generateMetadata'),status=$('aiStatus'),output=$('aiOutput');
-  button.disabled=true;button.innerHTML='<span class="aiBusy"><span class="spinner"></span>Menganalisis foto…</span>';
-  status.className='aiStatus';status.textContent='Memulai proses pembuatan metadata…';
-  output.hidden=true;
-  const progress=$('aiProgress'),fill=$('aiProgressFill'),label=$('aiProgressLabel'),pct=$('aiProgressPct');
-  progress.hidden=false;fill.classList.add('indeterminate');fill.style.width='38%';pct.textContent='…';
-  const stepEls=[$('aiStep1'),$('aiStep2'),$('aiStep3')];
-  const updateProgress=message=>{
-   if(status.isConnected)status.textContent=message;
-   label.textContent=message;
-   const lower=message.toLowerCase();
-   let stage=lower.includes('mengoptimalkan')||lower.includes('menyiapkan')?0:
-    lower.includes('menghubungi')||lower.includes('dikirim')||lower.includes('foto siap')?1:2;
-   stepEls.forEach((el,i)=>{el.className=i<stage?'done':i===stage?'active':''});
-   fill.classList.toggle('indeterminate',stage===1);
-   fill.style.width=stage===0?'24%':stage===1?'58%':'86%';
-   pct.textContent=stage===0?'25%':stage===1?'60%':'90%';
-  };
-  try{
-   const result=await generateStockMetadata(f,updateProgress);
-   $('aiDescription').value=result.description;
-   $('aiKeywords').value=result.keywords.join(', ');
-   $('descriptionCount').textContent=result.description.length+'/200 karakter';
-   $('keywordCount').textContent=result.keywords.length+' keyword unik';
-   output.hidden=false;status.className='aiStatus good';status.textContent='Selesai menggunakan '+result.model+' (Free Tier). Periksa kembali akurasi deskripsi dan keyword sebelum mengunggah.';
-   label.textContent='Deskripsi dan keyword selesai dibuat';fill.classList.remove('indeterminate');fill.style.width='100%';pct.textContent='100%';stepEls.forEach(el=>el.className='done');
-  }catch(err){status.className='aiStatus error';status.textContent=err.message||'Terjadi kesalahan saat menghubungi Gemini.';label.textContent='Proses terhenti';fill.classList.remove('indeterminate');fill.style.width='100%';fill.style.background='#d14b59';pct.textContent='Gagal'}
-  finally{button.disabled=false;button.textContent='Buat ulang deskripsi & keyword'}
+ const desc=$('aiDescription'),keys=$('aiKeywords'),output=$('aiOutput');
+ const syncText=()=>{
+  textCounts();
+  f.stockText={description:desc.value,keywords:keys.value};
  };
- $('aiDescription').oninput=()=>{$('descriptionCount').textContent=$('aiDescription').value.length+'/200 karakter'};
- $('copyDescription').onclick=()=>{navigator.clipboard?.writeText($('aiDescription').value).then(()=>message('Deskripsi berhasil disalin.')).catch(()=>message('Gagal menyalin.'))};
- $('copyKeywords').onclick=()=>{navigator.clipboard?.writeText($('aiKeywords').value).then(()=>message('Keyword berhasil disalin.')).catch(()=>message('Gagal menyalin.'))};
- $('copyAllMetadata').onclick=()=>{const text='Description: '+$('aiDescription').value+'\\nKeywords: '+$('aiKeywords').value;navigator.clipboard?.writeText(text).then(()=>message('Deskripsi dan keyword berhasil disalin.')).catch(()=>message('Gagal menyalin.'))};
+ function textCounts(){
+  $('descriptionCount').textContent=desc.value.length+'/200 karakter';
+  $('keywordCount').textContent=new Set(keys.value.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)).size+' keyword unik';
+ }
+ if(f.stockText){
+  desc.value=f.stockText.description;keys.value=f.stockText.keywords;textCounts();output.hidden=false;
+  $('generateMetadata').textContent='Buat ulang deskripsi & keyword';
+  $('aiStatus').textContent='Metadata tersedia selama file ini masih ada di daftar.';
+ }
+ desc.oninput=keys.oninput=syncText;
+ $('cancelMeta').onclick=()=>metaRequest?.abort();
+ $('generateMetadata').onclick=async()=>{
+  const button=$('generateMetadata'),status=$('aiStatus'),cancel=$('cancelMeta');
+  if(metaRequest||button.disabled)return;
+  const request=new AbortController();metaRequest=request;
+  const restore=spinning(button,'Menganalisis foto…');
+  const progress=$('aiProgress'),fill=$('aiProgressFill'),label=$('aiProgressLabel'),pct=$('aiProgressPct');
+  const stepEls=[$('aiStep1'),$('aiStep2'),$('aiStep3')];
+  cancel.hidden=false;status.className='aiStatus';status.textContent='';
+  output.hidden=true;progress.hidden=false;progress.classList.remove('isError');fill.style.background='';
+  const updateProgress=(line,stage=0)=>{
+   if(!progress.isConnected||request.signal.aborted)return;
+   label.textContent=line;pct.textContent=(stage+1)+' / 3';
+   stepEls.forEach((el,i)=>el.className=i<stage?'done':i===stage?'active':'');
+   fill.classList.toggle('indeterminate',stage===1);fill.style.width=['25%','38%','85%'][stage];
+  };
+  micro(progress,{opacity:[0,1],y:[5,0]});
+  try{
+   const result=await generateStockMetadata(f,updateProgress,request.signal);
+   request.signal.throwIfAborted();
+   if(!button.isConnected||!dialog.open||active!==f)return;
+   desc.value=result.description;keys.value=result.keywords.join(', ');syncText();
+   output.hidden=false;status.className='aiStatus good';
+   status.textContent='Dibuat dengan '+result.model+'. Periksa kembali deskripsi dan kata kunci sebelum mengunggah.';
+   label.textContent='Metadata selesai dibuat';fill.classList.remove('indeterminate');fill.style.width='100%';pct.textContent='100%';stepEls.forEach(el=>el.className='done');
+   micro(output,{opacity:[0,1],y:[8,0]},.3);
+  }catch(err){
+   if(!button.isConnected||!dialog.open||active!==f)return;
+   output.hidden=!f.stockText;
+   if(request.signal.aborted){
+    progress.hidden=true;status.textContent='Pembuatan metadata dibatalkan.';return;
+   }
+   status.className='aiStatus error';status.textContent=err.message||'Gemini tidak dapat dihubungi.';
+   label.textContent='Proses terhenti';progress.classList.add('isError');fill.classList.remove('indeterminate');fill.style.width='100%';fill.style.background='#d14b59';pct.textContent='Gagal';
+  }finally{
+   if(metaRequest===request)metaRequest=null;
+   cancel.hidden=true;restore();
+   if(f.stockText)button.textContent='Buat ulang deskripsi & keyword';
+  }
+ };
+ $('copyDescription').onclick=e=>copyValue(e.currentTarget,desc.value,'Deskripsi berhasil disalin.');
+ $('copyKeywords').onclick=e=>copyValue(e.currentTarget,keys.value,'Keyword berhasil disalin.');
+ $('copyAllMetadata').onclick=e=>copyValue(e.currentTarget,'Description: '+desc.value+'\nKeywords: '+keys.value,'Deskripsi dan keyword berhasil disalin.');
  scoreBreakdown();
 }
 $('multi').onclick=()=>{
  openPanel('Konfirmasi untuk '+files.length+' file','<p class="dialogintro">Pilih hanya jawaban yang berlaku untuk seluruh daftar, termasuk file yang tersembunyi oleh filter. Isian kosong tidak mengubah jawaban.</p><br>'+form({},true)+'<div class="bottom"><button class="minor" id="cancel">Batal</button><button class="primary" id="apply">Terapkan ke semua</button></div>');
  $('cancel').onclick=()=>dialog.close();
- $('apply').onclick=()=>{
+ $('apply').onclick=()=>task('Menerapkan konfirmasi…',files.length+' file · dua platform',false,()=>{
   for(const el of $('body').querySelectorAll('[data-k]')){
    const val=el.type==='checkbox'?el.checked:el.value;
    if(val)for(const f of files)if(el.dataset.k!=='label'||f.origin==='ai'){f[el.dataset.k]=val;f.results=null}
   }
-  render();dialog.close();message('Konfirmasi diterapkan ke seluruh daftar.');
- };
+  render();
+ },'Konfirmasi diterapkan ke seluruh daftar.');
 };
 $('clear').onclick=()=>{
  openPanel('Kosongkan daftar?','<p>Hasil dan konfirmasi untuk '+files.length+' file akan dihapus dari halaman. File asli tetap tersimpan di perangkat Anda.</p><div class="bottom"><button class="minor" id="cancel">Batal</button><button class="primary" id="empty">Kosongkan daftar</button></div>');
- $('cancel').onclick=()=>dialog.close();$('empty').onclick=()=>{files.forEach(f=>{f.removed=true;f.abort?.abort()});files=[];render();dialog.close()};
+ $('cancel').onclick=()=>dialog.close();$('empty').onclick=()=>task('Mengosongkan daftar…',files.length+' file · file asli tetap aman',true,()=>{
+  files.forEach(f=>{f.removed=true;f.abort?.abort()});files=[];$('filter').value='all';render();
+ },'Daftar dikosongkan. File asli tetap tersimpan.');
 };
 function csvValue(x){
  let t=String(x??'').replace(/[\n\r\t]/g,' ');if(/^\s*[=+@-]/.test(t))t="'"+t;
  return '"'+t.replaceAll('"','""')+'"';
 }
-$('csv').onclick=()=>{
+$('csv').onclick=async()=>{
+ if(exportRunning||busy||!files.length)return;
+ exportRunning=true;const restore=spinning($('csv'),'Menyiapkan…');
+ const batch=files.slice(),block=[$('clear'),$('multi'),$('pick'),$('files'),$('drop'),$('filter')];
+ block.forEach(el=>el.inert=true);$('siteActivity').hidden=false;
+ try{
+ await delay(30);
+
  const rows=[['File','Jenis','Ukuran byte','Lebar','Tinggi','Detik','FPS','Kodek','Asal konten','Platform','Skor (%)','Status awal','Poin sebelum aturan hak dan AI','Masalah dan saran','Teknis','Maks. teknis','Visual','Maks. visual','Konfirmasi','Maks. konfirmasi','Selisih absolut (poin)','Perbandingan','Penjelasan','Skor kualitas (/100)',...qualityScale.map(x=>x[0]+' (/100)')]];
- for(const f of files)for(let j=0;j<2;j++){
+ for(const [idx,f] of batch.entries()){
+  if(idx&&idx%20===0)await delay(0);
+  for(let j=0;j<2;j++){
   const pair=scorePair(f),s=pair[j],q=qualityReport(f);
   rows.push([f.name,f.fmt,f.size,f.w,f.h,f.duration,f.fps,codecNames[f.codec],f.origin==='ai'?'AI generatif':f.origin==='own'?'Non-AI':'Belum diketahui',platforms[j],s.score,statusNames[s.status],s.total,s.rows.filter(x=>!['ok','info'].includes(x.state)).map(x=>x.name+' · '+x.note).join(' | '),...s.groups.flatMap(g=>[g.pt,g.max]),Math.abs(pair[0].score-pair[1].score),gapText(pair),explainGap(f,pair),q.score,...q.items.map(x=>x.value)]);
  }
+ }
  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvValue).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
  const link=document.createElement('a');link.href=url;link.download='StockCek_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ message('CSV untuk '+batch.length+' file siap diunduh.');
+ }catch{message('CSV gagal dibuat. Coba lagi.','error')}
+ finally{
+  await delay(canMove()?300:0);restore();$('siteActivity').hidden=true;exportRunning=false;
+  block.forEach(el=>el.inert=false);
+ }
 };
 function guide(){
  openPanel('Panduan skor',`<div class="guide">
