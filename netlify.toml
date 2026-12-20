@@ -1,6 +1,29 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+  # Gunakan URL publik saat build agar pratinjau tautan bisa dibaca tanpa JavaScript.
+  command = """
+node --input-type=module <<'NODE'
+import { readFileSync, writeFileSync, accessSync } from "node:fs";
+const { URL: main, DEPLOY_PRIME_URL: preview, DEPLOY_URL: deploy, CONTEXT } = process.env;
+const address = CONTEXT === "production" ? (main || preview || deploy) : (preview || main || deploy);
+const site = new URL(address);
+if (site.protocol !== "https:") throw new Error("URL publik Netlify harus HTTPS");
+const file = "saacloudstock-wa.jpg";
+accessSync(file);
+accessSync("saacloudstock.png");
+const html = readFileSync("index.html", "utf8");
+const headEnd = html.indexOf("</head>");
+const top = html.slice(0,headEnd).split(String.fromCharCode(10)).map(line => {
+  if (!line.includes("data-share=")) return line;
+  const target = line.includes('data-share="image"') ? file : "";
+  const absolute = new URL("/" + target,site.origin).href;
+  return line.replace(/content="[^"]*"/,'content="' + absolute + '"');
+}).join(String.fromCharCode(10));
+if (!top.includes('property="og:image" content="' + site.origin + '/' + file + '"')) throw new Error("Gambar pratinjau belum dikonfigurasi");
+writeFileSync("index.html",top + html.slice(headEnd));
+NODE
+"""
 
 [functions]
   node_bundler = "esbuild"
