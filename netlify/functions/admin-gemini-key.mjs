@@ -82,9 +82,20 @@ async function verifyAdmin(request) {
     }
   );
 
-  if (!profileResponse.ok) {
-    throw new Error("Gagal memeriksa hak administrator.");
-  }
+ if (!profileResponse.ok) {
+  const detail = await profileResponse.text();
+
+  console.error("Profile verification failed:", {
+    status: profileResponse.status,
+    detail: detail.slice(0, 500)
+  });
+
+  throw new Error(
+    "Pemeriksaan administrator gagal. HTTP " +
+    profileResponse.status + ": " +
+    detail.slice(0, 250)
+  );
+}
 
   const profiles = await profileResponse.json();
   const profile = profiles[0];
