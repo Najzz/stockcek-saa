@@ -1,62 +1,378 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f9fc"><title>StockCek Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#17243c;font:15px Inter,system-ui,Arial,sans-serif}.wrap{width:min(1120px,92%);margin:auto}header{background:#fff;border-bottom:1px solid #e0e6ef}.bar{height:70px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:1.4rem;font-weight:800;letter-spacing:-.05em}.brand span{color:#2563eb}.btn{border:1px solid #d9e1ed;background:#fff;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}.primary{background:#2563eb;border-color:#2563eb;color:white}.danger{color:#b42336}.muted{color:#66758d}.hero{padding:30px 0 20px}.hero h1{margin:0 0 5px;font-size:2rem}.hero p{margin:0;color:#65738a}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.card{background:#fff;border:1px solid #e0e6ef;border-radius:15px;padding:18px;box-shadow:0 4px 16px #182c4a06}.metric{font-size:1.8rem;font-weight:800;margin-top:6px}.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.card h2{font-size:1.08rem;margin:0 0 14px}.field{display:grid;gap:6px;margin:11px 0;font-weight:600;font-size:.9rem}.field input{width:100%;padding:11px;border:1px solid #d8e0ec;border-radius:9px;font:inherit}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0f5;white-space:nowrap}th{color:#66758d;font-weight:650}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#eaf7ef;color:#08764d;font-size:.78rem}.pill.off{background:#fff0f1;color:#b42336}.actions{display:flex;gap:6px}.note{font-size:.86rem;line-height:1.55;color:#65738a}.status{margin-top:10px;font-size:.88rem}.ok{color:#08764d}.err{color:#b42336}#login{position:fixed;inset:0;background:#edf3fc;display:grid;place-items:center;padding:20px;z-index:10}.login{background:white;width:min(420px,100%);padding:28px;border:1px solid #e0e6ef;border-radius:18px;box-shadow:0 15px 50px #19345a18}.login h1{margin:0 0 6px}.login p{color:#66758d;font-size:.9rem}.login form{display:grid;gap:12px;margin-top:18px}.hidden{display:none!important}@media(max-width:800px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}}@media(max-width:500px){.grid{grid-template-columns:1fr}.hero h1{font-size:1.6rem}.bar{height:auto;min-height:65px;gap:10px;flex-wrap:wrap;padding:10px 0}}
-</style></head><body>
-<div id="login"><section class="login"><div class="brand">Stock<span>Cek</span> Admin</div><h1>Masuk Admin</h1><p>Halaman ini hanya untuk akun dengan role administrator.</p><form id="loginForm"><label class="field">Email<input id="email" type="email" required autocomplete="username"></label><label class="field">Kata sandi<input id="password" type="password" required autocomplete="current-password"></label><button class="btn primary" type="submit">Masuk</button></form><div id="loginMsg" class="status"></div></section></div>
-<header><div class="bar wrap"><div class="brand">Stock<span>Cek</span> Admin</div><div><a class="btn" href="/">Buka StockCek</a> <button class="btn" id="logout">Keluar</button></div></div></header>
-<main class="wrap"><section class="hero"><h1>Dashboard Admin</h1><p>Kelola akun, hak akses, dan konfigurasi layanan StockCek.</p></section>
-<section class="grid"><div class="card"><div class="muted">Total akun</div><div class="metric" id="totalUsers">0</div></div><div class="card"><div class="muted">Akun aktif</div><div class="metric" id="activeUsers">0</div></div><div class="card"><div class="muted">Administrator</div><div class="metric" id="adminUsers">0</div></div></section>
-<section class="layout"><div class="card"><h2>Manajemen akun</h2><div class="tablewrap"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="users"><tr><td colspan="4" class="muted">Memuat akun…</td></tr></tbody></table></div><div id="userMsg" class="status"></div></div>
-<div class="card"><h2>Pengaturan Gemini API</h2><p class="note">Masukkan atau ganti Gemini API Key langsung dari website Admin. Kunci akan dienkripsi di server sebelum disimpan ke Supabase. Pengguna StockCek tidak dapat membaca kunci tersebut.</p><div class="field"><label for="geminiKey">Gemini API Key</label><input id="geminiKey" type="password" autocomplete="new-password" placeholder="Tempel API Key Gemini di sini"></div><div class="actions" style="flex-wrap:wrap"><button class="btn" id="showGeminiKey" type="button">Tampilkan</button><button class="btn primary" id="saveApi" type="button">Simpan API Key</button><button class="btn danger" id="deleteApi" type="button">Hapus API Key</button></div><div class="field"><label>Status konfigurasi</label><input id="apiConfigured" value="Memeriksa…" readonly></div><button class="btn" id="testApi" type="button">Tes koneksi API</button><div id="apiStatus" class="status">API Key belum diperiksa.</div><p class="note">Endpoint: /.netlify/functions/gemini-metadata</p><hr style="border:0;border-top:1px solid #edf0f5;margin:18px 0"><h2>Konfigurasi Supabase</h2><p class="note">URL project dan anon key diatur pada konstanta di file admin.html dan index.html. Anon key memang bersifat publik, tetapi seluruh keamanan data wajib ditegakkan melalui Row Level Security dan fungsi database.</p><p class="note">Untuk menambah akun, pengguna melakukan registrasi dari halaman StockCek. Akun baru otomatis tercatat pada tabel profiles.</p></div></section>
-<p class="note" style="padding:22px 0">StockCek Admin · Akses administrator dicheck kembali melalui database pada setiap pemuatan dashboard.</p></main>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8fc">
+<meta name="robots" content="noindex,nofollow">
+<title>StockCek | Panel Admin</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg==">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.8/dist/umd/supabase.js" crossorigin="anonymous" integrity="sha384-l7yJnh/cWKcqeTC5adHUdc5b+J4Kb2QTGRSkCQehn1YT5xEFlrgwnXOYuvrtI1F6"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" crossorigin="anonymous" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/motion@12.23.12/dist/motion.js" crossorigin="anonymous" integrity="sha384-L8F6MBCtza31dSRnyAsxhtWvL4lBh6NwQ27N+T2yd16CGe7UKTa7EVaTDmAP5Wv/"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" crossorigin="anonymous" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk"></script>
+
+<style>
+@font-face{font-family:DM;src:url(https://cdn.jsdelivr.net/npm/@fontsource-variable/dm-sans@5.2.5/files/dm-sans-latin-wght-normal.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box}
+:root{--blue:#235be9;--ink:#142342;--sub:#61718b;--edge:#e1e7f1;--wash:#f6f8fc;--green:#087351;--red:#ba3547;--shadow:0 2px 4px #1a387005,0 8px 24px #1a387003;font:15px DM,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--wash);line-height:1.5}
+[hidden]{display:none!important}body,h1,h2,h3,p{margin:0}button,input,select,a{font:inherit;color:inherit}button,a,select{cursor:pointer}button,a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;padding:0;background:none;white-space:nowrap;font-size:14px;font-weight:650;transition:background .2s,color .2s,border-color .2s}button:disabled{cursor:default;opacity:.48}button:not(:disabled):hover,a:hover{color:var(--blue)}
+svg{display:block;flex:none}.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+h1,h2,h3,.brand{line-height:1.2;letter-spacing:-.04em}h1{font-size:32px}h2{font-size:20px}h3{font-size:16px}p,small,.muted{color:var(--sub)}small{font-size:13px}
+.flex,.brand,.btn,.status,.label,.chip{display:flex;align-items:center;gap:10px}.apart{justify-content:space-between}.stack{display:grid;gap:16px}.brand{font-size:24px;font-weight:800;letter-spacing:-.055em}.brand b{color:var(--blue)}.brand img{width:37px;height:37px}
+.btn,input,select{border:1px solid #d8e0ed;border-radius:10px;background:white;min-height:41px;padding:0 14px;font-size:14px;box-shadow:0 1px 2px #12295806}
+.btn:hover:not(:disabled){background:#f5f8fe;border-color:#bdcff8}.square{width:41px;padding:0;flex:none}.btn.primary{color:white;background:linear-gradient(#336efa,#2055e6);border-color:#2158e8;box-shadow:inset 0 1px #ffffff38,0 3px 6px #245def21}
+.btn.primary:hover:not(:disabled){background:#174dd5;color:white}.btn.danger,.danger{color:var(--red)}.btn.danger:hover:not(:disabled){background:#fff1f3;color:#a72638;border-color:#efc3cc}
+.btn.solidred{color:white;background:var(--red);border-color:var(--red)}.btn.solidred:hover:not(:disabled){background:#9f2033;color:white}
+input,select{min-width:0;width:100%;font-weight:450;outline:none}input::placeholder{color:#8492a9}select{width:auto;padding:0 10px}label,.label{display:block;font-size:13.5px;font-weight:650}.field{position:relative;margin-top:7px}.field input{padding:0 45px 0 13px;height:46px}.field button{position:absolute;top:0;right:0;height:100%;width:44px;color:var(--sub)}.field button:hover{color:var(--blue)}
+input:focus,select:focus{box-shadow:0 0 0 3px #255ce516;border-color:#5484fc}button:focus-visible,a:focus-visible{outline:3px solid #79a0ff;outline-offset:3px}
+.panel{border-radius:19px;background:white;border:1px solid var(--edge);box-shadow:var(--shadow);min-width:0}
+#login{min-height:100svh;display:grid;place-items:center;padding:36px 20px;background:radial-gradient(ellipse at 12% 20%,#dfebff,transparent 55%),radial-gradient(ellipse at 88% 90%,#ece7ff,transparent 50%),#f6f9ff}
+.loginbox{width:min(948px,100%);overflow:hidden;display:grid;grid-template-columns:46% 54%;box-shadow:0 30px 80px #15296115,0 2px 6px #14265608;border-radius:26px;border:0}
+.art{background:radial-gradient(ellipse at 90% 85%,#709bff,transparent 44%),linear-gradient(140deg,#123dcb,#2462f7 50%,#5086ff);position:relative;padding:42px;color:white;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:544px}
+.art .brand b{color:white}.art .brand img{box-shadow:0 0 0 1.5px #ffffff88;border-radius:11px}.art .waves{inset:auto 0 26%;height:61%;width:100%;opacity:.7;mask-image:linear-gradient(transparent,#000 24%,#000 69%,transparent)}.art h2{font-size:33px;max-width:290px;margin-bottom:12px}.art p{color:#e4edff;font-size:15px;max-width:295px}
+.lockArt{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:29px;display:grid;place-items:center;background:linear-gradient(145deg,#ffffff55,#ffffff12);border:1px solid #ffffff99;backdrop-filter:blur(12px);box-shadow:0 14px 30px #0d369937,inset 0 0 12px #ffffff2b}
+.lockArt:before,.lockArt:after{content:"";position:absolute;inset:-38px;border:1px solid #ffffff47;border-radius:50%}.lockArt:after{inset:-85px;border-style:dashed}.lockArt .i{width:49px;height:49px;stroke-width:1.5}
+.formbox{align-self:center;padding:54px clamp(30px,5vw,66px)}.formbox .brand{display:none}.formbox p{font-size:14px;margin:10px 0 26px}.formbox form{gap:20px}.formbox input,.formbox .primary{height:48px}.formbox a{margin:25px auto 0;display:flex;color:var(--sub);font-size:13px;width:fit-content}.feedback{font-size:13px;color:var(--red);overflow-wrap:anywhere}.feedback:not(:empty){margin-top:14px}
+.wrap{width:min(1180px,92%);margin:auto}header{background:white;border-bottom:1px solid var(--edge)}header .wrap{height:77px}.divider{height:24px;border-right:1px solid var(--edge);margin:0 9px}.topname{font-size:14px;color:var(--sub);font-weight:550}.profile{gap:12px}.profile a{margin-right:9px}.profile .square{border:0;box-shadow:none;color:#52647f}.profile .square:hover{color:var(--red)}.me{font-size:13px;font-weight:650;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.me small{display:block;font-weight:450;font-size:12px}.avatar{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;font-weight:700;font-size:12px;letter-spacing:.02em;background:#eaf1ff;color:#2559ce}
+.hero{padding:34px 0 24px;gap:14px}.hero p{font-size:14px;margin-top:6px}.date{font-size:14px;color:var(--sub);margin-right:7px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:22px}.stat{position:relative;overflow:hidden;isolation:isolate;padding:21px 24px;min-height:146px}.stat h2{font-size:15px;font-weight:600;letter-spacing:-.015em}.tile{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#e6faf2;color:#068768}
+.stat:first-child{background:linear-gradient(112deg,#164ce1,#2b6dff 73%,#518dff);color:white;border:0}.stat:first-child .tile{color:white;background:#ffffff25}.stat:first-child small{color:#e6eeff}.stat:last-child .tile{color:#794adb;background:#f2edff}.metric{font-size:37px;font-weight:750;line-height:1.12;letter-spacing:-.045em;margin:12px 0 2px;font-variant-numeric:tabular-nums}
+.waves{position:absolute;width:78%;right:-7%;bottom:-6%;height:94%;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 35%)}.ring{position:absolute;right:26px;top:50%;transform:translateY(-50%);width:79px;height:79px;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:-.035em}.ring svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg)}.ring circle{fill:none;stroke:var(--track);stroke-width:7}.ring circle+circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .7s}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 355px;align-items:start;gap:20px}
+.panelhead{padding:24px 24px 18px}.tools{gap:10px;padding:0 24px 20px}.search{flex:1;position:relative}.search .i{position:absolute;left:13px;top:12px;color:var(--sub)}.search input{padding-left:39px}.tools select{font-size:13px}.count{font-size:12px;background:#edf3ff;color:#2456be;border-radius:7px;padding:3px 8px;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-block:1px solid #e9edf5;padding:14px 10px}th{font-size:12px;font-weight:600;color:var(--sub);background:#f8fafe;padding-block:11px}td:first-child,th:first-child{padding-left:24px}td:last-child,th:last-child{text-align:right;padding-right:24px}td:first-child{width:47%}td .email{overflow-wrap:anywhere;font-weight:550;font-size:13.5px}td .edit{font-size:13px;color:var(--blue);min-height:34px;padding:0 7px}.edit .i{width:15px}td .role{font-size:13px}tr:hover td{background:#fbfcff}
+.chip{display:inline-flex;border-radius:100px;font-weight:650;white-space:nowrap;gap:6px;font-size:12px;color:var(--sub);background:#edf1f7;padding:4px 10px}.chip:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}.chip.ok{background:#e5f8ef;color:var(--green)}.chip.bad{background:#ffedef;color:var(--red)}.chip.wait{background:#fff5de;color:#905c0c}.foot{padding:16px 24px}.foot button{width:32px;min-height:32px;border-radius:8px}.foot span{font-size:13px}.empty{text-align:center!important;color:var(--sub);padding:42px 16px!important}
+.api{padding:24px}.gem{width:31px;height:31px}.service{padding:15px;background:#f6f8fe;border-radius:13px;margin:20px 0}.service small{display:block;font-size:12px}.service strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}.service .apart{margin:12px 0}.service button{width:100%;min-height:37px;font-size:13px}.service .chip{font-size:11.5px}.api .stack{gap:13px}.api .primary{flex:1}.api .danger{width:42px;padding:0}.api .note{font-size:12px;display:flex;align-items:flex-start;gap:8px;margin-top:17px}.note .i{width:15px;height:15px;margin-top:1px}.oktext{color:var(--green)}
+footer{padding:25px 0 34px;color:var(--sub);font-size:12px}footer .i{width:15px}
+dialog{border:0;border-radius:20px;padding:26px;width:min(420px,92%);box-shadow:0 20px 70px #14245125;color:var(--ink)}dialog::backdrop{background:#101b3d66;backdrop-filter:blur(4px)}dialog p{margin:12px 0 18px;font-size:14px;overflow-wrap:anywhere}dialog select{width:100%;margin-top:6px}dialog .end{justify-content:flex-end;margin-top:22px}
+#toast{position:fixed;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);max-width:92%;width:max-content;background:#172a50;color:white;border-radius:14px;padding:14px 19px;box-shadow:0 8px 30px #0e224530;font-size:14px;overflow-wrap:anywhere}#toast .i{color:#6ff3b8}#toast.err{background:#952e45}#toast.err .i{color:white}
+.busy .i{animation:spin .85s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:clip}
+@media(max-width:1080px){.layout{grid-template-columns:minmax(0,1fr) 320px}.api{padding:20px}.stat{padding:18px}.ring{width:65px;height:65px;right:18px}.tools{flex-wrap:wrap}.search{flex-basis:100%}.tools select{flex:1}td,th{padding-inline:6px}td:first-child{width:auto}.me{display:none}}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.api{padding:24px}.ring{width:56px;height:56px;font-size:12px;top:60%}.stats{gap:12px}.stat small{font-size:12px}.date{display:none}.profile .divider{display:none}.search{flex-basis:42%}.tools select{flex:auto}.art{padding:32px}.hero h1{font-size:28px}}
+@media(max-width:720px){.art,.topname,.divider,.profile .avatar,.profile a span{display:none}.formbox .brand{display:flex;margin-bottom:34px}.loginbox{grid-template-columns:1fr;max-width:440px}.formbox{padding:34px 25px}.formbox h1{font-size:27px}.profile{gap:5px}.profile a{margin:0;padding:0;width:40px}.hero{padding:24px 0 18px}.hero p{font-size:13px}.hero h1{font-size:25px}header .wrap{height:66px}.brand{font-size:22px}.brand img{width:33px;height:33px}.stats{gap:8px;margin-bottom:15px}.stat{padding:13px 10px;min-height:0;border-radius:14px}.stat h2{font-size:12px;min-height:18px}.stat .flex{display:grid;gap:7px}.stat small,.ring{display:none}.metric{font-size:27px;margin:4px 0 0}.tile{width:29px;height:29px}.layout{gap:15px}.panelhead,.api{padding:18px}.tools{padding:0 18px 16px;gap:8px}.search{flex-basis:100%}.tools select{width:46%;padding:0 5px}.foot{padding:14px 17px}.foot small{font-size:12px}thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-columns:1fr auto auto;gap:8px 14px;padding:14px 18px;border-block-start:1px solid var(--edge);align-items:center}td{display:block;padding:0!important;border:0}td:first-child{grid-column:1/-1}td:nth-child(2){padding-left:44px!important}td:last-child{justify-self:end}td .edit{min-height:32px}.empty{grid-column:1/-1}.foot{border-top:1px solid var(--edge)}.wrap{width:92%}input,select,.tools select{font-size:16px}.tools select{font-size:14px}footer{justify-content:center!important}footer>span:last-child{display:none}#toast{font-size:13px}.stat .waves{width:120%;right:-35%}}
+@media(max-width:390px){.stat{padding:11px 7px}.stat h2{font-size:11px}.stats{gap:5px}td:nth-child(2){padding-left:0!important}.foot{gap:4px}.foot small{max-width:130px}.formbox{padding:28px 19px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="panel loginbox">
+    <section class="art" aria-hidden="true"><div class="brand"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg=="><span>Stock<b>Cek</b></span></div>
+      <svg class="waves" viewBox="0 0 300 165" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width=".85" opacity=".34"><path d="M-5 136 C 99 139 153 248 221 65 S 302 4 346 32"/><path d="M-5 138 C 99 133 153 245 221 67 S 302 9 346 37"/><path d="M-5 140 C 99 127 153 242 221 69 S 302 14 346 42"/><path d="M-5 142 C 99 121 153 239 221 71 S 302 19 346 47"/><path d="M-5 144 C 99 115 153 236 221 73 S 302 24 346 52"/><path d="M-5 146 C 99 109 153 233 221 75 S 302 29 346 57"/><path d="M-5 148 C 99 103 153 230 221 77 S 302 34 346 62"/><path d="M-5 150 C 99 97 153 227 221 79 S 302 39 346 67"/><path d="M-5 152 C 99 91 153 224 221 81 S 302 44 346 72"/><path d="M-5 154 C 99 85 153 221 221 83 S 302 49 346 77"/><path d="M-5 156 C 99 79 153 218 221 85 S 302 54 346 82"/><path d="M-5 158 C 99 73 153 215 221 87 S 302 59 346 87"/><path d="M-5 160 C 99 67 153 212 221 89 S 302 64 346 92"/><path d="M-5 162 C 99 61 153 209 221 91 S 302 69 346 97"/><path d="M-5 164 C 99 55 153 206 221 93 S 302 74 346 102"/><path d="M-5 166 C 99 49 153 203 221 95 S 302 79 346 107"/><path d="M-5 168 C 99 43 153 200 221 97 S 302 84 346 112"/><path d="M-5 170 C 99 37 153 197 221 99 S 302 89 346 117"/><path d="M-5 172 C 99 31 153 194 221 101 S 302 94 346 122"/><path d="M-5 174 C 99 25 153 191 221 103 S 302 99 346 127"/><path d="M-5 176 C 99 19 153 188 221 105 S 302 104 346 132"/><path d="M-5 178 C 99 13 153 185 221 107 S 302 109 346 137"/><path d="M-5 180 C 99 7 153 182 221 109 S 302 114 346 142"/><path d="M-5 182 C 99 1 153 179 221 111 S 302 119 346 147"/><path d="M-5 184 C 99 -5 153 176 221 113 S 302 124 346 152"/><path d="M-5 186 C 99 -11 153 173 221 115 S 302 129 346 157"/><path d="M-5 188 C 99 -17 153 170 221 117 S 302 134 346 162"/><path d="M-5 190 C 99 -23 153 167 221 119 S 302 139 346 167"/><path d="M-5 192 C 99 -29 153 164 221 121 S 302 144 346 172"/><path d="M-5 194 C 99 -35 153 161 221 123 S 302 149 346 177"/><path d="M-5 196 C 99 -41 153 158 221 125 S 302 154 346 182"/><path d="M-5 198 C 99 -47 153 155 221 127 S 302 159 346 187"/></g></svg>
+      <div class="lockArt"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2 M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></svg></div>
+      <div><h2>Ruang kendali StockCek</h2><p>Kelola akses pengguna dan koneksi Gemini dari satu tempat.</p></div>
+    </section>
+    <section class="formbox"><div class="brand"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg=="><span>Stock<b>Cek</b></span></div>
+      <h1>Masuk sebagai admin</h1>
+      <p>Gunakan akun administrator StockCek Anda.</p>
+      <form id="loginForm" class="stack">
+        <label>Email<input style="margin-top:7px" id="email" type="email" placeholder="nama@contoh.com" required autocomplete="username"></label>
+        <div><label for="password">Kata sandi</label><div class="field"><input id="password" type="password" placeholder="Masukkan kata sandi" required autocomplete="current-password"><button type="button" data-eye="password" aria-label="Tampilkan kata sandi"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button></div></div>
+        <button class="btn primary" id="enter" disabled>Masuk <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </form>
+      <div class="feedback" role="alert" id="loginMsg"></div>
+      <a href="/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg> Kembali ke StockCek</a>
+    </section>
+  </div>
+</div>
+<div id="app" hidden>
+<header><div class="wrap flex apart">
+ <div class="flex"><div class="brand"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg=="><span>Stock<b>Cek</b></span></div><span class="divider"></span><span class="topname">Panel Admin</span></div>
+ <div class="flex profile"><a class="btn" href="/" title="Buka StockCek" aria-label="Buka StockCek"><span>Buka StockCek</span> <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5M10 14 21 3m-7 0h7v7"/></svg></a><span class="divider"></span>
+ <div id="myAvatar" class="avatar"></div><div class="me"><span id="myName"></span><small>Administrator</small></div>
+ <button id="logout" class="btn square" aria-label="Keluar" title="Keluar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H5q-2 0-2 2v14q0 2 2 2h5 M9 12h12m-5-5 5 5-5 5"/></svg></button></div>
+</div></header>
+<main class="wrap">
+ <div class="hero flex apart reveal">
+  <div><h1>Dasbor admin</h1><p>Kelola akun pengguna dan pengaturan Gemini.</p></div>
+  <div class="flex"><div class="date flex"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2 M7 3v4m10-4v4M3 10h18"/></svg><span id="today"></span></div><button id="refresh" class="btn square" title="Muat ulang data" aria-label="Muat ulang data"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-3L3 10m0-6v6h6M4 14a8 8 0 0 0 14 3l3-3m0 6v-6h-6"/></svg></button></div>
+ </div>
+ <section class="stats" aria-label="Ringkasan akun">
+  <article class="panel stat reveal"><div class="flex"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q0-5 5-5h4q5 0 5 5 M16 4q6 4 0 8m2 3q4 1 4 5"/></svg></span><h2>Total akun</h2></div><div id="total" class="metric">…</div><small>Seluruh akun terdaftar</small><svg class="waves" viewBox="0 0 300 165" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width=".85" opacity=".34"><path d="M-5 136 C 99 139 153 248 221 65 S 302 4 346 32"/><path d="M-5 138 C 99 133 153 245 221 67 S 302 9 346 37"/><path d="M-5 140 C 99 127 153 242 221 69 S 302 14 346 42"/><path d="M-5 142 C 99 121 153 239 221 71 S 302 19 346 47"/><path d="M-5 144 C 99 115 153 236 221 73 S 302 24 346 52"/><path d="M-5 146 C 99 109 153 233 221 75 S 302 29 346 57"/><path d="M-5 148 C 99 103 153 230 221 77 S 302 34 346 62"/><path d="M-5 150 C 99 97 153 227 221 79 S 302 39 346 67"/><path d="M-5 152 C 99 91 153 224 221 81 S 302 44 346 72"/><path d="M-5 154 C 99 85 153 221 221 83 S 302 49 346 77"/><path d="M-5 156 C 99 79 153 218 221 85 S 302 54 346 82"/><path d="M-5 158 C 99 73 153 215 221 87 S 302 59 346 87"/><path d="M-5 160 C 99 67 153 212 221 89 S 302 64 346 92"/><path d="M-5 162 C 99 61 153 209 221 91 S 302 69 346 97"/><path d="M-5 164 C 99 55 153 206 221 93 S 302 74 346 102"/><path d="M-5 166 C 99 49 153 203 221 95 S 302 79 346 107"/><path d="M-5 168 C 99 43 153 200 221 97 S 302 84 346 112"/><path d="M-5 170 C 99 37 153 197 221 99 S 302 89 346 117"/><path d="M-5 172 C 99 31 153 194 221 101 S 302 94 346 122"/><path d="M-5 174 C 99 25 153 191 221 103 S 302 99 346 127"/><path d="M-5 176 C 99 19 153 188 221 105 S 302 104 346 132"/><path d="M-5 178 C 99 13 153 185 221 107 S 302 109 346 137"/><path d="M-5 180 C 99 7 153 182 221 109 S 302 114 346 142"/><path d="M-5 182 C 99 1 153 179 221 111 S 302 119 346 147"/><path d="M-5 184 C 99 -5 153 176 221 113 S 302 124 346 152"/><path d="M-5 186 C 99 -11 153 173 221 115 S 302 129 346 157"/><path d="M-5 188 C 99 -17 153 170 221 117 S 302 134 346 162"/><path d="M-5 190 C 99 -23 153 167 221 119 S 302 139 346 167"/><path d="M-5 192 C 99 -29 153 164 221 121 S 302 144 346 172"/><path d="M-5 194 C 99 -35 153 161 221 123 S 302 149 346 177"/><path d="M-5 196 C 99 -41 153 158 221 125 S 302 154 346 182"/><path d="M-5 198 C 99 -47 153 155 221 127 S 302 159 346 187"/></g></svg></article>
+  <article class="panel stat reveal"><div class="flex"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20q0-5 5-5h4q5 0 5 5 M16 10l2 2 4-5"/></svg></span><h2>Akun aktif</h2></div><div id="active" class="metric">…</div><small id="inactive">Memuat data</small><div class="ring" style="--accent:#12b387;--track:#e5f7f1"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="35" pathLength="100"/></svg><span></span></div></article>
+  <article class="panel stat reveal"><div class="flex"><span class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"/></svg></span><h2>Administrator</h2></div><div id="admins" class="metric">…</div><small id="regular">Memuat data</small><div class="ring" style="--accent:#8660f1;--track:#efeafd"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/><circle cx="40" cy="40" r="35" pathLength="100"/></svg><span></span></div></article>
+ </section>
+ <div class="layout">
+  <section class="panel reveal">
+   <div class="panelhead flex"><h2>Manajemen akun</h2><span id="found" class="count" hidden></span></div>
+   <div class="tools flex">
+    <div class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5"/></svg><input type="search" placeholder="Cari email…" id="search" aria-label="Cari berdasarkan email"></div>
+    <select id="role" aria-label="Filter peran"><option value="">Semua peran</option><option value="admin">Admin</option><option value="user">Pengguna</option></select>
+    <select id="state" aria-label="Filter status"><option value="">Semua status</option><option value="yes">Aktif</option><option value="no">Nonaktif</option></select>
+   </div>
+   <table aria-label="Daftar akun"><thead><tr><th>Akun</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="users"><tr><td colspan="4" class="empty">Memuat akun…</td></tr></tbody></table>
+   <div class="foot flex apart"><small id="range" aria-live="polite"></small><div class="flex"><button class="btn square" id="prev" aria-label="Sebelumnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span id="page"></span><button class="btn square" id="next" aria-label="Selanjutnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+  </section>
+  <section class="panel api reveal">
+   <div class="flex"><svg viewBox="0 0 32 32" class="gem" aria-hidden="true"><defs><linearGradient id="gem" x1="1" y1="0" x2=".2" y2=".85"><stop stop-color="#ef6783"/><stop offset=".42" stop-color="#9563ec"/><stop offset=".8" stop-color="#3683ff"/><stop offset="1" stop-color="#28b4ef"/></linearGradient></defs><path fill="url(#gem)" d="M16 0Q18 14 32 16Q18 18 16 32Q14 18 0 16Q14 14 16 0"/></svg><h2>Gemini API</h2></div>
+   <div class="service">
+    <small>Model</small><strong id="model">Memeriksa…</strong>
+    <div class="flex apart"><small>Koneksi</small><span id="connection" class="chip">Belum diuji</span></div>
+    <button class="btn" id="testApi" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg> Tes koneksi</button>
+   </div>
+   <form class="stack" id="saveForm">
+    <div><div class="flex apart"><label for="geminiKey">API Key</label><span id="saved" class="chip">Memeriksa</span></div>
+     <div class="field"><input type="password" id="geminiKey" placeholder="Tempel API Key baru" autocomplete="new-password" required><button type="button" data-eye="geminiKey" aria-label="Tampilkan API Key"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button></div>
+    </div>
+    <div class="flex"><button class="btn primary" id="saveApi" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h12l5 5v13H3V3zM8 3v6h8V3M8 21v-7h8v7"/></svg> Simpan API Key</button><button class="btn danger" id="deleteApi" aria-label="Hapus API Key" title="Hapus API Key" type="button" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></div>
+   </form>
+   <p class="feedback" id="apiStatus" role="status"></p>
+   <p class="note"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2 M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></svg> Kunci dienkripsi di server sebelum disimpan di Supabase.</p>
+  </section>
+ </div>
+ <footer class="flex apart"><span class="flex"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-5"/></svg> Akses khusus administrator</span><span>StockCek · Panel Admin</span></footer>
+</main>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle" data-lenis-prevent>
+ <form id="modalForm">
+  <div class="flex apart"><h2 id="modalTitle"></h2><button type="button" id="close" aria-label="Tutup"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <p id="detail"></p>
+  <div id="editFields" class="stack" hidden>
+    <label>Peran<select id="editRole"><option value="user">Pengguna</option><option value="admin">Admin</option></select></label>
+    <label>Status akun<select id="editState"><option value="yes">Aktif</option><option value="no">Nonaktif</option></select></label>
+  </div>
+  <div class="feedback" id="modalMsg" role="alert"></div>
+  <div class="flex end"><button type="button" id="cancel" class="btn">Batal</button><button id="apply" class="btn primary">Simpan</button></div>
+ </form>
+</dialog>
+<div hidden id="toast" class="flex" role="status"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7"/></svg><span></span></div>
 <script>
-const SUPABASE_URL='https://rtlsyihzbontwfkjqzye.supabase.co';const SUPABASE_ANON_KEY='sb_publishable_iIAhsh6GFwMdaukNy43xdg_xJTvmAON';
-const ready=!SUPABASE_URL.includes('YOUR_PROJECT_ID')&&!SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');let sb=null,current=null;
-const $=id=>document.getElementById(id);const msg=(id,text,cls='')=>{$(id).textContent=text;$(id).className='status '+cls};
-if(window.supabase&&ready)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-else msg('loginMsg','Isi SUPABASE_URL dan SUPABASE_ANON_KEY pada file admin.html sebelum digunakan.','err');
-async function requireAdmin(session){if(!session){$('login').classList.remove('hidden');return false;}const {data,error}=await sb.from('profiles').select('role,is_active').eq('id',session.user.id).single();if(error||!data||data.role!=='admin'||!data.is_active){await sb.auth.signOut();$('login').classList.remove('hidden');msg('loginMsg','Akses ditolak. Akun ini bukan administrator aktif.','err');return false;}current=session;$('login').classList.add('hidden');await loadUsers();await refreshApiStatus();return true;}
-async function loadUsers(){const {data,error}=await sb.from('profiles').select('id,email,role,is_active,created_at').order('created_at',{ascending:false});if(error){msg('userMsg',error.message,'err');return;}const rows=data||[];$('totalUsers').textContent=rows.length;$('activeUsers').textContent=rows.filter(x=>x.is_active).length;$('adminUsers').textContent=rows.filter(x=>x.role==='admin').length;$('users').innerHTML=rows.map(u=>`<tr><td>${escapeHtml(u.email||'')}</td><td><select data-role="${u.id}"><option value="user" ${u.role==='user'?'selected':''}>User</option><option value="admin" ${u.role==='admin'?'selected':''}>Admin</option></select></td><td><span class="pill ${u.is_active?'':'off'}">${u.is_active?'Aktif':'Nonaktif'}</span></td><td><div class="actions"><button class="btn" data-save="${u.id}">Simpan</button><button class="btn danger" data-active="${u.id}" data-next="${!u.is_active}">${u.is_active?'Nonaktifkan':'Aktifkan'}</button></div></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun.</td></tr>';}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('users').addEventListener('click',async e=>{const save=e.target.closest('[data-save]'),toggle=e.target.closest('[data-active]');if(!save&&!toggle)return;const id=(save||toggle).dataset.save||(save||toggle).dataset.active;let role=document.querySelector(`[data-role="${id}"]`)?.value;let active=toggle?toggle.dataset.next==='true':undefined;const {error}=await sb.rpc('admin_update_profile',{p_user_id:id,p_role:role??null,p_is_active:active??null});if(error){msg('userMsg',error.message,'err');return;}msg('userMsg','Perubahan akun berhasil disimpan.','ok');await loadUsers();});
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){msg('loginMsg',error.message,'err');return;}await requireAdmin(data.session);});
-$('logout').onclick=async()=>{await sb?.auth.signOut();current=null;$('login').classList.remove('hidden');};
-async function apiRequest(path,method='GET',body=null){
- const {data:{session}}=await sb.auth.getSession();
- if(!session?.access_token)throw new Error('Sesi admin berakhir. Silakan login kembali.');
- const response=await fetch(path,{method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},...(body?{body:JSON.stringify(body)}:{})});
- const raw=await response.text();let data={};
- try{data=raw?JSON.parse(raw):{}}catch{throw new Error('Server mengembalikan HTML, bukan JSON. Pastikan Netlify Functions sudah di-deploy dan URL endpoint benar.')}
- if(!response.ok)throw new Error(data.error||('Permintaan gagal (HTTP '+response.status+').'));
- return data;
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let scroller, timer, session, sb, rows=[], page=1, configured=null, task, apiBusy=false, epoch=0;
+const pageSize=6, meta='/.netlify/functions/gemini-metadata',admin='/.netlify/functions/admin-gemini-key';
+const text=(id,value)=>$(id).textContent=value;
+const ico={eye:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>',hide:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18 M9 5q8-2 13 7l-3 4 M5 7l-3 5q6 10 14 6M10 10a3 3 0 0 0 4 4"/></svg>',edit:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>',ok:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7"/></svg>',warn:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v6m0 4v.1"/></svg>',spin:'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-3L3 10m0-6v6h6M4 14a8 8 0 0 0 14 3l3-3m0 6v-6h-6"/></svg>'};
+function initEffects(){
+ scroller?.destroy();scroller=null;
+ if(!reduced.matches && window.Lenis)scroller=new Lenis({autoRaf:true,lerp:.135,smoothWheel:true,syncTouch:false});
 }
-async function refreshApiStatus(){
+function animate(el,keyframes,duration=.25){
+ if(!reduced.matches&&window.Motion)Motion.animate(el,keyframes,{duration,ease:'easeOut'});
+}
+function reveal(selector) {
+ if(!reduced.matches&&window.gsap)gsap.from(selector,{y:16,opacity:0,stagger:.055,duration:.52,ease:'power3.out',clearProps:'opacity,transform'});
+}
+function start(){
+ initEffects();reduced.addEventListener('change',initEffects);
+ document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('button:enabled,a.btn');
+  if(el)animate(el,{scale:[1,.95,1]},.2);
+ });
+ reveal('.loginbox,.lockArt,.formbox h1,.formbox form');
+}
+function notify(message,bad=false){
+ const el=$('toast');clearTimeout(timer);
+ el.classList.toggle('err',bad);el.querySelector('svg').outerHTML=bad?ico.warn:ico.ok;
+ el.querySelector('span').textContent=message;el.hidden=false;
+ animate(el,{opacity:[0,1],y:[12,0]});
+ timer=setTimeout(()=>el.hidden=true,4200);
+}
+function busy(el,on){
+ if(on&&!el.classList.contains('busy')){el.dataset.old=el.innerHTML;el.innerHTML=ico.spin;el.classList.add('busy')}
+ if(!on&&el.classList.contains('busy')){el.innerHTML=el.dataset.old;el.classList.remove('busy')}
+ el.disabled=on;el.setAttribute('aria-busy',String(on));
+}
+function mask(id,show=false){
+ const btn=document.querySelector('[data-eye="'+id+'"]');
+ $(id).type=show?'text':'password';btn.innerHTML=show?ico.hide:ico.eye;
+ btn.setAttribute('aria-label',(show?'Sembunyikan ':'Tampilkan ')+(id==='password'?'kata sandi':'API Key'));
+}
+all('[data-eye]').forEach(b=>b.onclick=()=>mask(b.dataset.eye,$(b.dataset.eye).type==='password'));
+function reset(){
+ $('found').hidden=true;['total','active','admins','inactive','regular','myAvatar','myName','range','page'].forEach(id=>text(id,''));
+ epoch++;session=null;rows=[];page=1;task=null;configured=null;apiBusy=false;
+ $('app').hidden=true;$('login').hidden=false;$('modal').close();$('toast').hidden=true;
+ $('users').replaceChildren();['password','geminiKey','search','role','state'].forEach(id=>$(id).value='');
+ mask('password');mask('geminiKey');text('loginMsg','');text('apiStatus','');text('detail','');
+ scroller?.scrollTo(0,{immediate:true});window.scrollTo(0,0);
+}
+function initials(email){
+ const parts=(email||'?').split('@')[0].split(/[._+\s-]+/).filter(Boolean);
+ return (parts.length>1?parts[0][0]+parts[1][0]:parts[0]?.slice(0,2)||'?').toUpperCase();
+}
+async function enter(s){
+ if(!s)return;
+ const n=++epoch;
+ const {data,error}=await sb.from('profiles').select('role,is_active').eq('id',s.user.id).single();
+ if(n!==epoch)return;
+ if(error)throw Error('Profil tidak dapat diperiksa. Coba masuk kembali.');
+ if(data?.role!=='admin'||data.is_active!==true){
+  await sb.auth.signOut({scope:'local'});throw Error('Hanya administrator aktif yang dapat masuk.');
+ }
+ session=s;text('myName',s.user.email?.split('@')[0]||'Admin');text('myAvatar',initials(s.user.email));
+ text('today',new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date()));
+ $('password').value='';$('login').hidden=true;$('app').hidden=false;
+ reveal('.reveal');await refresh();
+}
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();if(!sb)return;busy($('enter'),true);text('loginMsg','');
  try{
-  const d=await apiRequest('/.netlify/functions/gemini-metadata');
-  $('apiConfigured').value=d.configured?'API Key sudah tersimpan':'API Key belum disimpan';
-  $('apiConfigured').style.color=d.configured?'#08764d':'#b42336';
- }catch(e){$('apiConfigured').value='Belum dapat diperiksa';msg('apiStatus',e.message,'err');}
+  const {data,error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)throw Error(error.status===429?'Terlalu banyak percobaan. Coba lagi nanti.':'Gagal masuk. Periksa email dan kata sandi.');
+  await enter(data.session);
+ }catch(e){text('loginMsg',e.message)}finally{busy($('enter'),false)}
+};
+$('logout').onclick=async()=>{
+ const {error}=await sb.auth.signOut({scope:'local'});
+ if(error){notify('Gagal keluar. Silakan coba kembali.',true);return}
+ reset();$('email').value='';$('email').focus();
+};
+function count(id,value){
+ const el=$(id);text(id,value);el._counter?.kill();
+ if(window.gsap&&!reduced.matches){
+  const x={v:0};el._counter=gsap.to(x,{v:value,duration:.65,ease:'power2.out',onUpdate:()=>{el.textContent=Math.round(x.v)}});
+ }
 }
-$('showGeminiKey').onclick=()=>{const input=$('geminiKey');input.type=input.type==='password'?'text':'password';$('showGeminiKey').textContent=input.type==='password'?'Tampilkan':'Sembunyikan';};
-$('saveApi').onclick=async()=>{
- const key=$('geminiKey').value.trim();
- if(!key){msg('apiStatus','Masukkan API Key Gemini terlebih dahulu.','err');return;}
- $('saveApi').disabled=true;msg('apiStatus','Menyimpan API Key secara terenkripsi…');
- try{await apiRequest('/.netlify/functions/admin-gemini-key','POST',{apiKey:key});$('geminiKey').value='';msg('apiStatus','API Key berhasil disimpan secara terenkripsi.','ok');await refreshApiStatus();}
- catch(e){msg('apiStatus',e.message,'err');}
- finally{$('saveApi').disabled=false;}
+function summary(){
+ const active=rows.filter(r=>r.is_active).length,admins=rows.filter(r=>r.role==='admin').length;
+ count('total',rows.length);count('active',active);count('admins',admins);
+ text('inactive',(rows.length-active)+' akun nonaktif');text('regular',(rows.length-admins)+' pengguna biasa');
+ all('.ring').forEach((el,i)=>{
+  const p=rows.length?Math.round((i?admins:active)*100/rows.length):0;
+  el.querySelector('span').textContent=p+'%';el.querySelector('circle:last-child').style.strokeDasharray=p+' 100';
+  el.title=p+'% dari total akun';
+ });
+}
+function empty(message){
+ const cell=$('users').insertRow().insertCell();cell.className='empty';cell.colSpan=4;cell.textContent=message;
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),role=$('role').value,state=$('state').value;
+ const filtered=rows.filter(u=>(u.email||'').toLowerCase().includes(q)&&(!role||role===u.role)&&(!state||u.is_active===(state==='yes')));
+ const n=filtered.length,pages=Math.max(1,Math.ceil(n/pageSize));
+ page=Math.min(Math.max(page,1),pages);const from=(page-1)*pageSize;
+ $('users').replaceChildren();$('found').hidden=false;text('found',n);
+ if(!n)empty(rows.length?'Tidak ada akun yang cocok.':'Belum ada akun.');
+ const palette=[['#e7f0ff','#2557bd'],['#f1eaff','#7643bc'],['#dcf6f0','#08765e'],['#fff0dc','#a35612'],['#ffe9f0','#b83a6c']];
+ for(const u of filtered.slice(from,from+pageSize)){
+  const tr=$('users').insertRow(),person=tr.insertCell(),roleCell=tr.insertCell(),stateCell=tr.insertCell(),action=tr.insertCell();
+  person.innerHTML='<div class="flex"><span class="avatar"></span><span class="email"></span></div>';
+  const avatar=person.querySelector('.avatar'),[bg,fg]=palette[rows.indexOf(u)%5];
+  avatar.textContent=initials(u.email);avatar.style.background=bg;avatar.style.color=fg;
+  person.querySelector('.email').textContent=u.email||'Tanpa email';
+  roleCell.textContent=u.role==='admin'?'Admin':'Pengguna';roleCell.className='role';
+  stateCell.innerHTML=u.is_active?'<span class="chip ok">Aktif</span>':'<span class="chip bad">Nonaktif</span>';
+  const btn=document.createElement('button');btn.className='edit';btn.innerHTML=ico.edit+' Edit';
+  btn.setAttribute('aria-label','Edit '+u.email);btn.onclick=()=>edit(u);action.append(btn);
+ }
+ text('range',n?(from+1)+'–'+Math.min(from+pageSize,n)+' dari '+n+' akun':'0 akun');
+ text('page',page+' / '+pages);$('prev').disabled=page===1;$('next').disabled=page===pages;
+}
+for(const id of ['search','role','state'])$(id).oninput=()=>{page=1;render()};
+$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};
+async function loadUsers(){
+ const n=epoch, list=[];
+ try{
+  for(;;){
+   const {data,error,count}=await sb.from('profiles').select('id,email,role,is_active,created_at',{count:'exact'}).order('created_at',{ascending:false}).order('id').range(list.length,list.length+499);
+   if(n!==epoch)return;
+   if(error)throw error;
+   list.push(...data);if(!data.length||list.length>=count)break;
+  }
+  rows=list;summary();render();
+ }catch{
+  if(n!==epoch)return;
+  rows=[];render();$('users').replaceChildren();empty('Akun gagal dimuat. Klik muat ulang data.');
+  ['total','active','admins','inactive','regular'].forEach(id=>text(id,'…'));
+  all('.ring').forEach(r=>{r.querySelector('span').textContent='';r.querySelector('circle:last-child').style.strokeDasharray='0 100'});
+  notify('Gagal membaca data akun.',true);
+ }
+}
+function modal(title,detail,action,fn,edit=false,red=false){
+ text('modalTitle',title);text('detail',detail);text('modalMsg','');text('apply',action);
+ $('apply').className='btn '+(red?'solidred':'primary');$('editFields').hidden=!edit;
+ task=fn;$('modal').showModal();scroller?.stop();animate($('modal'),{opacity:[0,1],scale:[.98,1]});
+}
+$('modal').onclose=()=>scroller?.start();
+$('cancel').onclick=$('close').onclick=()=>$('modal').close();
+$('modal').oncancel=e=>{if($('apply').disabled)e.preventDefault()};
+$('modalForm').onsubmit=async e=>{
+ e.preventDefault();busy($('apply'),true);$('close').disabled=$('cancel').disabled=true;
+ try{await task();$('modal').close()}catch(e){text('modalMsg',e.message)}
+ finally{busy($('apply'),false);$('close').disabled=$('cancel').disabled=false}
 };
-$('deleteApi').onclick=async()=>{
- if(!confirm('Hapus Gemini API Key yang tersimpan?'))return;
- $('deleteApi').disabled=true;
- try{await apiRequest('/.netlify/functions/admin-gemini-key','DELETE');msg('apiStatus','API Key berhasil dihapus.','ok');await refreshApiStatus();}
- catch(e){msg('apiStatus',e.message,'err');}
- finally{$('deleteApi').disabled=false;}
+function edit(u){
+ $('editRole').value=u.role;$('editState').value=u.is_active?'yes':'no';
+ modal('Edit akun',u.email,'Simpan perubahan',async()=>{
+  const role=$('editRole').value,active=$('editState').value==='yes';
+  if(u.id===session.user.id&&(!active||role!=='admin'))throw Error('Gunakan akun admin lain untuk mengubah akses Anda sendiri.');
+  if(u.role===role&&u.is_active===active)return;
+  const {error}=await sb.rpc('admin_update_profile',{p_user_id:u.id,p_role:role,p_is_active:active});
+  if(error)throw Error('Perubahan gagal disimpan. Periksa izin administrator.');
+  notify('Perubahan akun tersimpan.');await loadUsers();
+ },true);
+}
+async function api(path,method='GET',body){
+ const {data}=await sb.auth.getSession(),s=data?.session;
+ if(!s?.access_token||s.user.id!==session?.user.id)throw Error('Sesi berakhir. Silakan masuk kembali.');
+ const r=await fetch(path,{method,headers:{Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:AbortSignal.timeout(55000)});
+ const d=await r.json().catch(()=>null);
+ if(!r.ok||!d)throw Error('Permintaan gagal (HTTP '+r.status+'). '+(r.status===429?'Periksa kuota Gemini.':r.status===403?'Periksa izin akun.':'Coba kembali atau periksa log Netlify.'));
+ return d;
+}
+function chip(id,label,cls=''){text(id,label);$(id).className='chip '+cls}
+function controls(){
+ $('deleteApi').disabled=$('testApi').disabled=apiBusy||!configured;
+ $('saveApi').disabled=apiBusy||configured===null;
+ $('geminiKey').disabled=apiBusy;$('refresh').disabled=apiBusy;
+}
+function apiMsg(m,ok=false){text('apiStatus',m);$('apiStatus').classList.toggle('oktext',ok)}
+async function check(){
+ const n=epoch;configured=null;controls();chip('connection','Belum diuji');chip('saved','Memeriksa');text('model','Memeriksa…');
+ try{
+  const d=await api(meta);if(n!==epoch)return;
+  if(typeof d.configured!=='boolean')throw Error('Respons konfigurasi tidak valid.');
+  configured=d.configured;text('model',d.model||'Model bawaan server');
+  chip('saved',configured?'Tersimpan':'Belum diisi',configured?'ok':'wait');
+ }catch(e){if(n===epoch){chip('saved','Gagal','bad');text('model','Belum tersedia');apiMsg(e.message)}}finally{controls()}
+}
+async function refresh(){
+ if(apiBusy)return;
+ busy($('refresh'),true);apiBusy=true;apiMsg('');
+ try{await Promise.all([loadUsers(),check()])}finally{apiBusy=false;busy($('refresh'),false);controls()}
+}
+$('refresh').onclick=refresh;
+async function change(op){
+ if(apiBusy)return;
+ const test=op==='test',save=op==='save',el=$(op+'Api'),n=epoch;
+ apiBusy=true;busy(el,true);controls();apiMsg('');
+ if(test)chip('connection','Menguji…','wait');
+ try{
+  const d=test?await api(meta,'POST',{test:true}):await api(admin,save?'POST':'DELETE',save?{apiKey:$('geminiKey').value.trim()}:undefined);
+  if(n!==epoch)return;
+  if(d.ok!==true)throw Error('Server belum mengonfirmasi permintaan.');
+  if(test){chip('connection','Terhubung','ok');if(d.model)text('model',d.model);notify('Koneksi Gemini berhasil.')}
+  else{$('geminiKey').value='';mask('geminiKey');notify(save?'API Key tersimpan.':'API Key dihapus.');await check()}
+ }catch(e){
+  if(n!==epoch)return;
+  if(test)chip('connection','Gagal','bad');
+  apiMsg(e.message);
+ }finally{apiBusy=false;busy(el,false);controls()}
+}
+$('saveForm').onsubmit=e=>{
+ e.preventDefault();const key=$('geminiKey').value.trim();
+ if(key.length<20||key.length>500){apiMsg('Periksa panjang API Key Gemini.');return}
+ if(configured)modal('Ganti API Key?','Kunci baru akan menggantikan kunci yang tersimpan.','Ganti kunci',()=>change('save'));
+ else change('save');
 };
-$('testApi').onclick=async()=>{
- $('testApi').disabled=true;msg('apiStatus','Menguji koneksi ke Gemini…');
- try{const d=await apiRequest('/.netlify/functions/gemini-metadata','POST',{test:true});msg('apiStatus',d.message||'Koneksi Gemini berhasil.','ok');}
- catch(e){msg('apiStatus',e.message,'err');}
- finally{$('testApi').disabled=false;}
-};
-if(sb){sb.auth.getSession().then(({data})=>requireAdmin(data.session));sb.auth.onAuthStateChange((_e,s)=>{if(!s){$('login').classList.remove('hidden');current=null;}});}
-</script></body></html>
+$('testApi').onclick=()=>change('test');
+$('deleteApi').onclick=()=>modal('Hapus API Key?','Analisis Gemini akan berhenti sampai Anda menyimpan kunci baru.','Hapus kunci',()=>change('delete'),false,true);
+async function boot(){
+ try{
+  if(location.protocol==='file:')throw Error('Buka halaman ini melalui situs Netlify setelah kedua berkas dipasang.');
+  const response=await fetch('/.netlify/functions/stockcek-public',{cache:'no-store'});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok||!data?.key||!data?.url)throw Error('Periksa fungsi stockcek-public dan konfigurasi publik Supabase di Netlify.');
+  if(!window.supabase)throw Error('Supabase gagal dimuat. Periksa koneksi lalu muat ulang.');
+  sb=window.supabase.createClient(data.url,data.key);
+  sb.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(session&&s&&session.user.id!==s.user.id))reset()});
+  const result=await sb.auth.getSession();
+  await enter(result.data?.session);
+ }catch(e){text('loginMsg',e.message)}finally{$('enter').disabled=!sb}
+}
+window.addEventListener('DOMContentLoaded',()=>{boot();try{start()}catch{ /* Tampilan tetap berfungsi tanpa animasi. */ }});
+</script>
+</body>
+</html>
