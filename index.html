@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f9fc">
 <meta name="description" content="Periksa persentase kesiapan foto dan video untuk Adobe Stock dan Shutterstock langsung di perangkat Anda.">
-<title>StockCek | Cek kesiapan unggah</title>
+<title>SaaCloudStock | Cek kesiapan unggah</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg==">
 <style>*{box-sizing:border-box}
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#15223b;background:#f7f9fc;--ink:#15223b;--muted:#596881;--line:#dfe5ee;--blue:#235eea;--pale:#edf4ff;--good:#0c805a;--bad:#c73347;--amber:#9b5e06;--shadow:0 2px 5px #25395b06,0 6px 18px #223a5c03}
@@ -526,7 +526,7 @@ button{ -webkit-tap-highlight-color:transparent; }
 <script defer src="https://cdn.jsdelivr.net/npm/motion@12.23.12/dist/motion.js" crossorigin="anonymous" integrity="sha384-L8F6MBCtza31dSRnyAsxhtWvL4lBh6NwQ27N+T2yd16CGe7UKTa7EVaTDmAP5Wv/"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" crossorigin="anonymous" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk"></script>
 <style>
-/* StockCek · interaksi dan indikator aktivitas */
+/* SaaCloudStock · interaksi dan indikator aktivitas */
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .lenis.lenis-stopped{overflow:clip}
@@ -583,7 +583,7 @@ button[aria-busy="true"] .spinner{flex:none;width:16px;height:16px;border-width:
 <body>
 
 <header><div class="bar wrap">
- <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg==" width="36" height="36" alt="">Stock<span>Cek</span></div>
+ <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhIiB4MT0iMCIgeTE9IjAiIHgyPSIuNyIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM1NDhlZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxZTU0ZWQiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB4PSIuNSIgeT0iLjUiIHdpZHRoPSIzOSIgaGVpZ2h0PSIzOSIgcng9IjExIiBmaWxsPSJ1cmwoI2EpIi8+PHBhdGggc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIiBkPSJNOSAxNXYtM2EzIDMgMCAwIDEgMy0zaDNtMTAgMGgzYTMgMyAwIDAgMSAzIDN2M20wIDEwdjNhMyAzIDAgMCAxLTMgM2gtM20tMTAgMGgtM2EzIDMgMCAwIDEtMy0zdi0zbTUtNSA0LjQgNC40TDI2IDE2Ii8+PC9zdmc+Cg==" width="36" height="36" alt="">SaaCloud<span>Stock</span></div>
  <div class="right"><span class="local"><i data-icon="shield"></i> Pemeriksaan langsung tanpa login</span>
  <button class="minor" id="geminiSettings">Status API</button><button class="minor" id="guide"><i data-icon="book"></i>Panduan skor</button></div>
 </div></header>
@@ -660,7 +660,7 @@ const numberID=(x,n=1)=>x.toLocaleString('id-ID',{maximumFractionDigits:n});
 const fileSize=b=>b>=1e9?numberID(b/1e9,3)+' GB':b>=1e6?numberID(b/1e6,2)+' MB':numberID(b/1e3,1)+' KB';
 const dims=f=>f.w&&f.h?f.w+' × '+f.h:'Resolusi belum terbaca';
 const statusNames=['Not approve','Review','Approve'];
-// StockCek uses a 100-point checklist for each platform. The weights are local
+// SaaCloudStock uses a 100-point checklist for each platform. The weights are local
 // estimates. All measurements come from the same file and the same samples.
 const checksByPlatform=[
  {
@@ -1510,7 +1510,7 @@ function form(f,batch=false){
 // Free-only mode: use Flash-Lite first; do not call standard/paid-tier models.
 const GEMINI_MODELS=['gemini-3.5-flash-lite'];
 function geminiSettings(){
- openPanel('Status Gemini AI','<div class="form"><p class="dialogintro">Skor foto dan video dihitung di perangkat Anda. Saat Anda meminta metadata, StockCek mengirim salinan foto berukuran kecil ke Gemini melalui Netlify.</p><div class="specific"><b>Konfigurasi API</b><p class="hint">Administrator mengelola kunci di halaman admin. Pemeriksaan ini hanya membaca status kunci dan tidak meminta Gemini membuat metadata.</p></div><p class="aiStatus" id="proxyStatus" role="status">Status belum diperiksa.</p><div class="bottom"><button class="minor" id="closeApiInfo">Tutup</button><button class="primary" id="testGeminiProxy">Periksa status</button></div></div>');
+ openPanel('Status Gemini AI','<div class="form"><p class="dialogintro">Skor foto dan video dihitung di perangkat Anda. Saat Anda meminta metadata, SaaCloudStock mengirim salinan foto berukuran kecil ke Gemini melalui Netlify.</p><div class="specific"><b>Konfigurasi API</b><p class="hint">Administrator mengelola kunci di halaman admin. Pemeriksaan ini hanya membaca status kunci dan tidak meminta Gemini membuat metadata.</p></div><p class="aiStatus" id="proxyStatus" role="status">Status belum diperiksa.</p><div class="bottom"><button class="minor" id="closeApiInfo">Tutup</button><button class="primary" id="testGeminiProxy">Periksa status</button></div></div>');
  $('closeApiInfo').onclick=()=>dialog.close();
  $('testGeminiProxy').onclick=async e=>{
   const el=$('proxyStatus'),restore=spinning(e.currentTarget,'Memeriksa…');
@@ -1774,7 +1774,7 @@ $('csv').onclick=async()=>{
  }
  }
  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvValue).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8;'}));
- const link=document.createElement('a');link.href=url;link.download='StockCek_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ const link=document.createElement('a');link.href=url;link.download='SaaCloudStock_'+new Date().toISOString().slice(0,10)+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
  message('CSV untuk '+batch.length+' file siap diunduh.');
  }catch{message('CSV gagal dibuat. Coba lagi.','error')}
  finally{
@@ -1787,26 +1787,26 @@ function guide(){
  <div class="dialogintro">Persentase menunjukkan poin kesiapan untuk unggahan komersial melalui web. Skor 92% berarti 92 dari 100 poin pemeriksaan terpenuhi. Peluang diterima tidak dapat dihitung dari skor ini.</div>
  <h3>Skor kualitas</h3>
  <p>Lingkaran merangkum kualitas visual berkas pada skala 0 sampai 100. Kedua platform memakai berkas yang sama. Angka di dalam lingkaran tetap sama saat Anda mengubah konfirmasi. Skor kesiapan tiap platform dihitung terpisah.</p>
- <ul><li><b>Resolusi (20%).</b> Acuan maksimum skor ialah 4 MP untuk gambar atau 1.080 piksel pada sisi pendek video. Ini acuan StockCek untuk kualitas, sedangkan syarat platform dapat berbeda.</li>
- <li><b>Ketajaman (25%).</b> StockCek mengukur kekuatan tepi pada sampel dengan koreksi derau.</li>
+ <ul><li><b>Resolusi (20%).</b> Acuan maksimum skor ialah 4 MP untuk gambar atau 1.080 piksel pada sisi pendek video. Ini acuan SaaCloudStock untuk kualitas, sedangkan syarat platform dapat berbeda.</li>
+ <li><b>Ketajaman (25%).</b> SaaCloudStock mengukur kekuatan tepi pada sampel dengan koreksi derau.</li>
  <li><b>Derau dan artefak (20%).</b> Makin tinggi nilainya, makin bersih sampelnya. Pemeriksaan mencakup variasi di area rata serta perkiraan batas blok kompresi pada potongan tengah hingga 384 piksel bila tersedia.</li>
- <li><b>Pencahayaan (20%).</b> StockCek mengukur rata-rata kecerahan dan banyaknya area yang hampir hitam atau putih.</li>
- <li><b>Komposisi (15%).</b> StockCek memperkirakan keseimbangan sebaran detail dan kepadatan detail di tepi bingkai. Penilaian artistik tetap perlu dilakukan sendiri.</li></ul>
- <p>Hijau mulai 85, kuning mulai 65, dan merah di bawah 65. N/A berarti data belum cukup. StockCek menghitung rata-rata berbobot dari sedikitnya tiga indikator yang terukur. Untuk video, nilai tiap indikator visual dirata-ratakan dari maksimal lima cuplikan. Skor ini membantu menentukan bagian yang perlu Anda periksa.</p>
+ <li><b>Pencahayaan (20%).</b> SaaCloudStock mengukur rata-rata kecerahan dan banyaknya area yang hampir hitam atau putih.</li>
+ <li><b>Komposisi (15%).</b> SaaCloudStock memperkirakan keseimbangan sebaran detail dan kepadatan detail di tepi bingkai. Penilaian artistik tetap perlu dilakukan sendiri.</li></ul>
+ <p>Hijau mulai 85, kuning mulai 65, dan merah di bawah 65. N/A berarti data belum cukup. SaaCloudStock menghitung rata-rata berbobot dari sedikitnya tiga indikator yang terukur. Untuk video, nilai tiap indikator visual dirata-ratakan dari maksimal lima cuplikan. Skor ini membantu menentukan bagian yang perlu Anda periksa.</p>
  <h3>Status kesiapan unggah</h3>
  <p class="status">${badge(2)}<span>Skor minimal 85%, semua konfirmasi selesai, dan tidak ada temuan yang perlu ditinjau.</span></p>
  <p class="status">${badge(1)}<span>Ada hal yang perlu diperiksa, data yang belum terbaca, atau skor di bawah 85% tanpa pelanggaran syarat wajib.</span></p>
  <p class="status">${badge(0)}<span>Ada syarat wajib yang gagal atau masalah isi yang Anda tandai. Status ini tetap berlaku meski skor lainnya tinggi.</span></p>
  <h3>Mengapa skor bisa berbeda?</h3>
- <p>StockCek membaca satu berkas, lalu menilai Adobe Stock dan Shutterstock secara berurutan. Angka saat memuat menunjukkan kemajuan pemeriksaan. Skor akhir dihitung dari tiga kelompok poin. Nilai yang sama tetap ditampilkan bila jumlah poinnya setara.</p>
- <table class="scoreTable" style="margin:12px 0" aria-label="Bobot StockCek"><thead><tr><th>Bobot</th><th>Adobe Stock</th><th>Shutterstock</th></tr></thead><tbody><tr><th>Teknis</th><td>50</td><td>45</td></tr><tr><th>Visual</th><td>30</td><td>30</td></tr><tr><th>Konfirmasi</th><td>20</td><td>25</td></tr></tbody><tfoot><tr><th>Total</th><td>100</td><td>100</td></tr></tfoot></table>
- <p>Bobot ini ditetapkan oleh StockCek untuk membantu membandingkan kesiapan unggah. Setiap platform membuat keputusan akhir secara mandiri.</p>
- <ul><li><b>Teknis.</b> Untuk foto, periksa format, ukuran, resolusi, dan profil warna. Adobe mensyaratkan sRGB. Shutterstock menyarankan sRGB sehingga StockCek hanya menampilkan informasi warna untuk platform tersebut. Untuk video, penilaian mencakup format, ukuran, resolusi, durasi, laju bingkai, dan kodek.</li>
- <li><b>Visual.</b> StockCek memakai sampel yang sama dengan sisi terpanjang hingga 960 piksel. Untuk video, StockCek merata-ratakan hingga lima cuplikan. Bobot ketajaman, pencahayaan, dan derau masing-masing 12, 10, dan 8 poin untuk Adobe serta 10, 8, dan 12 poin untuk Shutterstock. Hasil per butir dibulatkan ke poin terdekat. Efek artistik, latar polos, dan tekstur dapat memengaruhi pengukuran.</li>
+ <p>SaaCloudStock membaca satu berkas, lalu menilai Adobe Stock dan Shutterstock secara berurutan. Angka saat memuat menunjukkan kemajuan pemeriksaan. Skor akhir dihitung dari tiga kelompok poin. Nilai yang sama tetap ditampilkan bila jumlah poinnya setara.</p>
+ <table class="scoreTable" style="margin:12px 0" aria-label="Bobot SaaCloudStock"><thead><tr><th>Bobot</th><th>Adobe Stock</th><th>Shutterstock</th></tr></thead><tbody><tr><th>Teknis</th><td>50</td><td>45</td></tr><tr><th>Visual</th><td>30</td><td>30</td></tr><tr><th>Konfirmasi</th><td>20</td><td>25</td></tr></tbody><tfoot><tr><th>Total</th><td>100</td><td>100</td></tr></tfoot></table>
+ <p>Bobot ini ditetapkan oleh SaaCloudStock untuk membantu membandingkan kesiapan unggah. Setiap platform membuat keputusan akhir secara mandiri.</p>
+ <ul><li><b>Teknis.</b> Untuk foto, periksa format, ukuran, resolusi, dan profil warna. Adobe mensyaratkan sRGB. Shutterstock menyarankan sRGB sehingga SaaCloudStock hanya menampilkan informasi warna untuk platform tersebut. Untuk video, penilaian mencakup format, ukuran, resolusi, durasi, laju bingkai, dan kodek.</li>
+ <li><b>Visual.</b> SaaCloudStock memakai sampel yang sama dengan sisi terpanjang hingga 960 piksel. Untuk video, SaaCloudStock merata-ratakan hingga lima cuplikan. Bobot ketajaman, pencahayaan, dan derau masing-masing 12, 10, dan 8 poin untuk Adobe serta 10, 8, dan 12 poin untuk Shutterstock. Hasil per butir dibulatkan ke poin terdekat. Efek artistik, latar polos, dan tekstur dapat memengaruhi pengukuran.</li>
  <li><b>Konfirmasi.</b> Asal konten, hak penggunaan, dan tinjauan isi masing-masing bernilai 5 poin. Metadata Adobe bernilai 5 poin. Untuk Shutterstock, metadata berbahasa Inggris dan kategori masing-masing bernilai 5 poin. Periksa hasil Gemini sebelum mengonfirmasi.</li></ul>
  <p>Butir yang belum terverifikasi mendapat 0 poin. Tidak tersedianya hak yang diperlukan membuat skor akhir 0% untuk kedua platform. Karya AI generatif memperoleh 0% di Shutterstock. Untuk Adobe Stock, konfirmasikan label AI dan periksa ketentuan lisensi.</p>
  <h3>Batas pemeriksaan</h3>
- <p>Ambang 85% merupakan pilihan StockCek. Alat ini tidak terhubung ke sistem persetujuan platform. Penilaian artistik atas komposisi, anatomi, keaslian, potensi pasar, logo, audio, judul, kata kunci, dan izin perlu Anda lakukan sendiri. Kemiripan hanya diperiksa antarfile dalam daftar berdasarkan pola kecerahan pada sampel.</p>
+ <p>Ambang 85% merupakan pilihan SaaCloudStock. Alat ini tidak terhubung ke sistem persetujuan platform. Penilaian artistik atas komposisi, anatomi, keaslian, potensi pasar, logo, audio, judul, kata kunci, dan izin perlu Anda lakukan sendiri. Kemiripan hanya diperiksa antarfile dalam daftar berdasarkan pola kecerahan pada sampel.</p>
  <h3>Persyaratan unggahan web</h3>
  <p><b>Adobe Stock.</b> JPEG sRGB atau PNG sRGB berlatar transparan, 4 hingga 100 MP, maksimal 45 MB. Video MOV, MP4, atau MPG berdurasi 5 hingga 60 detik dengan ukuran maksimal 3.900 MB.</p><div class="links">
  <a href="https://helpx.adobe.com/stock/contributor/submit-your-content/submit-photos/technical-legal-requirements-photo-submission.html">Foto Adobe</a>
